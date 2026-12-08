@@ -1,0 +1,667 @@
+<title>DC Kablo Seçici</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DC kablo kesiti: uzunluk ve akımdan, yanmayacak ve fazla gerilim düşürmeyecek silikon ve çok telli bakır (NYAF) kablo, mm² ve AWG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Düzen: tek sütun; girişler üstte, altında iki kablo tipinin sonucu yan yana (telefonda alt alta), sonra uzunluk tablosu. */
+:root{
+  --bg:#ECF0F1; --surface:#FFFFFF; --sunk:#F4F7F8; --ink:#13212A; --muted:#55656D; --line:#D3DCE0;
+  --copper:#A4461D; --copper-ink:#FFFFFF; --copper-soft:#F5E4D9; --cu-hi:#D98A5C; --cu-lo:#8A3A17;
+  --jacket:#25313A; --jacket-ink:#D7E0E4;
+  --ok:#14724A; --ok-soft:#DFF1E7; --bad:#B3261E; --bad-soft:#FBE6E3; --warn:#875700; --warn-soft:#FAEFD3;
+  --focus:#1D6FD1;
+  --f-disp:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-text:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,"Roboto Mono",monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1417; --surface:#162026; --sunk:#111A1F; --ink:#E4EBEE; --muted:#93A4AB; --line:#2A3940;
+  --copper:#E0895A; --copper-ink:#1A0E08; --copper-soft:#3A2419; --cu-hi:#EDA77E; --cu-lo:#A4502A;
+  --jacket:#0B1013; --jacket-ink:#B9C6CC;
+  --ok:#4CC48C; --ok-soft:#163327; --bad:#F2786C; --bad-soft:#3A1B18; --warn:#E3B54F; --warn-soft:#352A12;
+  --focus:#6AA8F5; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1417; --surface:#162026; --sunk:#111A1F; --ink:#E4EBEE; --muted:#93A4AB; --line:#2A3940;
+  --copper:#E0895A; --copper-ink:#1A0E08; --copper-soft:#3A2419; --cu-hi:#EDA77E; --cu-lo:#A4502A;
+  --jacket:#0B1013; --jacket-ink:#B9C6CC;
+  --ok:#4CC48C; --ok-soft:#163327; --bad:#F2786C; --bad-soft:#3A1B18; --warn:#E3B54F; --warn-soft:#352A12;
+  --focus:#6AA8F5; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.5;
+  padding-block:0 40px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:14px}
+.page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Marka bandı: Voltora siyahı + logo limonu; iki temada da aynı kalır */
+.brand{--lime:#A4C307;background:#0D0F0A;color:#F3F6EA;position:relative;overflow:hidden;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.brand .bolt{position:absolute;right:-24px;top:-12px;height:135%;width:auto;opacity:.18;pointer-events:none}
+.brand-in{position:relative;max-width:980px;margin:0 auto;display:grid;gap:10px 24px;align-items:center;
+  padding-block:16px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.logo{display:inline-flex;background:#FFFFFF;border-radius:10px;padding:5px 10px;line-height:0}
+.logo img{height:46px;width:auto;max-width:100%}
+.site{color:var(--lime);font:600 14px var(--f-text);text-decoration:none;border-bottom:1px solid rgba(164,195,7,.45);white-space:nowrap}
+.site:hover,.site:focus-visible{border-bottom-color:var(--lime)}
+.slogan{font-family:var(--f-disp);font-stretch:118%;font-weight:800;font-size:clamp(25px,6.4vw,34px);line-height:1.05;margin:2px 0 0;color:#FFFFFF;text-wrap:balance}
+.pitch{margin:6px 0 0;font-size:14.5px;color:#C9D1BB;max-width:60ch}
+.pitch b{color:#FFFFFF;font-weight:650}
+.cta{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;background:var(--lime);color:#0D0F0A;
+  font:700 15px var(--f-text);padding:10px 18px;border-radius:999px;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible,.logo:focus-visible,.site:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+@media (min-width:760px){
+  .brand-in{grid-template-columns:auto minmax(0,1fr) auto;padding-block:18px 20px}
+  .brand-top{flex-direction:column;align-items:flex-start;gap:8px}
+  .slogan{margin:0}
+}
+.foot{font-size:13px;color:var(--muted);text-align:center;padding:6px 0 0}
+.foot a{color:var(--copper);font-weight:600;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.top{padding-block:20px 2px}
+.kicker{font:600 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.top h1{font-family:var(--f-disp);font-stretch:118%;font-weight:780;font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.top h1 span{color:var(--copper)}
+.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+
+.card{background:var(--surface);border-radius:var(--r);padding:18px;min-width:0}
+.card h2{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+
+/* Girişler */
+form{display:grid;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3 .fld:nth-child(3){grid-column:1/-1}
+@media (min-width:640px){ .row3{grid-template-columns:1fr 1fr 1fr} .row3 .fld:nth-child(3){grid-column:auto} }
+.fld{display:grid;gap:6px;min-width:0}
+.fld > label,.lbl{font-size:13.5px;color:var(--muted);font-weight:500}
+.inbox{display:flex;align-items:center;background:var(--sunk);border:1px solid var(--line);border-radius:10px;min-width:0}
+.inbox:focus-within{border-color:var(--focus)}
+.inbox input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:700 22px/1.2 var(--f-mono);padding:11px 0 11px 12px;font-variant-numeric:tabular-nums}
+.inbox input:focus{outline:none}
+.unit{padding:0 12px 0 6px;color:var(--muted);font:500 15px var(--f-mono);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 11px;font:500 13px var(--f-mono);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--copper-ink)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.example{font-size:12.5px;color:var(--warn);margin:0}
+
+details.assume{border-top:1px solid var(--line);padding-top:10px}
+details.assume > summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--muted)}
+details.assume > summary::-webkit-details-marker{display:none}
+details.assume > summary b{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+details.assume > summary b::after{content:" ▸"}
+details.assume[open] > summary b::after{content:" ▾"}
+details.assume .inner{display:grid;gap:14px;padding-top:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{display:grid;place-items:center;text-align:center;padding:9px 6px;font-size:13px;line-height:1.25;cursor:pointer;border-left:1px solid var(--line);background:var(--sunk)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--copper);color:var(--copper-ink);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-3px}
+.switch{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:14px}
+.switch input{appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;margin:1px 0 0;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.switch input:checked{background:var(--copper)}
+.switch input:checked::after{transform:translateX(18px)}
+.switch small{display:block;color:var(--muted);font-size:12.5px}
+
+/* Sonuç kartları */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.res .eyebrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.res .eyebrow span{font-weight:650;font-size:15px}
+.res .eyebrow small{font:600 12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.big{font-family:var(--f-disp);font-stretch:125%;font-weight:800;font-size:clamp(46px,13vw,64px);line-height:.95;letter-spacing:-.02em;margin:10px 0 2px}
+.big.fail{color:var(--bad);font-size:26px;font-stretch:105%;line-height:1.2}
+.sub{font:600 17px var(--f-mono);color:var(--copper);margin:0}
+.sub2{font-size:13px;color:var(--muted);margin:2px 0 0}
+.cable{display:block;width:100%;height:auto;margin:14px 0 2px}
+.lines{display:grid;gap:4px;margin-top:12px}
+.ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;margin-top:8px}
+.ln b{font:700 16px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.meter i.hot{background:var(--warn)}
+.ln-d{font-size:12px;color:var(--muted)}
+.why{margin:14px 0 0;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--sunk)}
+.why b{font-weight:650}
+.alt{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.alt b{color:var(--ink);font-family:var(--f-mono)}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td small{font-family:var(--f-text);color:var(--muted)}
+tr.me td{background:var(--copper-soft);font-weight:700}
+td .vd{color:var(--copper);font-weight:700}
+.lead{margin:0 0 12px;font-size:14.5px;max-width:70ch}
+.lead b{font-weight:650}
+.notes{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.notes li{font-size:13.5px;padding:9px 12px;border-radius:10px;background:var(--warn-soft)}
+.notes li b{color:var(--warn)}
+
+details.doc{background:var(--surface);border-radius:var(--r);padding:0 18px}
+details.doc > summary{padding:16px 0;cursor:pointer;font:700 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+details.doc[open] > summary{color:var(--copper)}
+.doc .inner{padding-bottom:18px;max-width:74ch}
+.doc .inner p,.doc .inner li{font-size:14px}
+.doc ol,.doc ul{padding-left:20px;display:grid;gap:8px;margin:0}
+.doc h3{font:650 15px var(--f-text);margin:20px 0 8px}
+.doc .eq{font-family:var(--f-mono);font-size:13px;background:var(--sunk);border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
+.doc table{font-size:13px;min-width:420px}
+.doc td,.doc th{text-align:right;padding:7px 8px}
+.doc td:first-child,.doc th:first-child{text-align:left}
+.refs li{overflow-wrap:anywhere}
+.refs a{color:var(--copper)}
+.empty{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+
+<header class="brand">
+  <svg class="bolt" viewBox="0 0 100 160" aria-hidden="true"><polygon points="64,0 16,94 46,94 30,160 86,56 56,56 76,0" fill="#A4C307"/></svg>
+  <div class="brand-in">
+    <div class="brand-top">
+      <a class="logo" href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=logo" target="_blank" rel="noopener"><img src="voltora-logo.png" alt="Voltora Lityum Batarya" width="193" height="128"></a>
+      <a class="site" href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=site_adresi" target="_blank" rel="noopener">voltoralityumbatarya.com.tr ↗</a>
+    </div>
+    <div>
+      <p class="slogan">Enerjin her yerde yanında.</p>
+      <p class="pitch">Voltora LiFePO4 taşınabilir güç kaynağı: <b>192 Wh</b>, 12 V XT60 çıkış ve 2 × 100 W USB-C. Kampta, karavanda, iş başında.</p>
+    </div>
+    <a class="cta" href="https://voltoralityumbatarya.com.tr/voltora-192wh-lifepo4-powerbank-12v-tasinabilir-guc-kaynagi?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=tasinabilir_enerji&amp;utm_content=buton" target="_blank" rel="noopener">Taşınabilir güç kaynağını incele →</a>
+  </div>
+</header>
+
+<div class="wrap page">
+  <header class="top">
+    <div class="kicker">DC · silikon ve NYAF · mm² / AWG</div>
+    <h1>DC Kablo <span>Seçici</span></h1>
+    <p>Tek kablonun uzunluğunu ve akımı yaz. Ortamın en fazla 25 °C üstüne ısınacak ve gerilimi fazla düşürmeyecek en ince kablo, iki tip için ayrı ayrı çıkar.</p>
+  </header>
+
+  <form id="f" class="card" autocomplete="off" novalidate>
+    <div class="row3">
+      <div class="fld">
+        <label for="L">Tek kablonun uzunluğu</label>
+        <div class="inbox"><input id="L" inputmode="decimal" value="50"><span class="unit">cm</span></div>
+      </div>
+      <div class="fld">
+        <label for="I">Akım</label>
+        <div class="inbox"><input id="I" inputmode="decimal" value="40"><span class="unit">A</span></div>
+      </div>
+      <div class="fld">
+        <label for="V">Sistem gerilimi</label>
+        <div class="inbox"><input id="V" inputmode="decimal" value="12"><span class="unit">V</span></div>
+      </div>
+    </div>
+    <p class="hint" id="Lhint"></p>
+    <div class="chips" data-for="V" aria-label="Gerilim hazır değerleri">
+      <button type="button" class="chip" data-v="12">12 V</button>
+      <button type="button" class="chip" data-v="24">24 V</button>
+      <button type="button" class="chip" data-v="36">36 V</button>
+      <button type="button" class="chip" data-v="48">48 V</button>
+      <button type="button" class="chip" data-v="60">60 V</button>
+      <button type="button" class="chip" data-v="72">72 V</button>
+    </div>
+    <p class="example" id="exampleNote">Örnek değerlerle açıldı; kendi değerlerini yazınca sonuç anında değişir.</p>
+
+    <details class="assume" id="setD">
+      <summary><b>Varsayımlar</b><span id="asum"></span></summary>
+      <div class="inner">
+        <div class="fld">
+          <label for="ta">Ortam sıcaklığı</label>
+          <div class="inbox"><input id="ta" inputmode="decimal" value="30"><span class="unit">°C</span></div>
+          <div class="chips" data-for="ta">
+            <button type="button" class="chip" data-v="25">25 °C</button>
+            <button type="button" class="chip" data-v="30">30 °C</button>
+            <button type="button" class="chip" data-v="40">40 °C kutu içi</button>
+            <button type="button" class="chip" data-v="50">50 °C</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label for="dT">Kablo en fazla kaç derece ısınabilir (ortamın üstüne)</label>
+          <div class="inbox"><input id="dT" inputmode="decimal" value="25"><span class="unit">+°C</span></div>
+          <div class="chips" data-for="dT">
+            <button type="button" class="chip" data-v="10">+10</button>
+            <button type="button" class="chip" data-v="20">+20</button>
+            <button type="button" class="chip" data-v="25">+25</button>
+            <button type="button" class="chip" data-v="30">+30</button>
+            <button type="button" class="chip" data-v="40">+40</button>
+          </div>
+          <p class="hint" id="dThint"></p>
+        </div>
+        <div class="fld">
+          <label for="vd">İzin verilen gerilim düşümü</label>
+          <div class="inbox"><input id="vd" inputmode="decimal" value="3"><span class="unit">%</span></div>
+          <div class="chips" data-for="vd">
+            <button type="button" class="chip" data-v="2">%2</button>
+            <button type="button" class="chip" data-v="3">%3</button>
+            <button type="button" class="chip" data-v="5">%5</button>
+            <button type="button" class="chip" data-v="10">%10</button>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="lbl" id="cfgLbl">Döşeme</span>
+          <div class="seg" role="radiogroup" aria-labelledby="cfgLbl">
+            <label><input type="radio" name="cfg" value="tek" checked>Ayrı ayrı (en ince)</label>
+            <label><input type="radio" name="cfg" value="cift">+ ve − bitişik</label>
+          </div>
+        </div>
+        <label class="switch" for="rt"><input type="checkbox" id="rt" checked>
+          <span>+ ve − kablonun her biri bu uzunlukta (toplam × 2)
+          <small>Dönüş şasiden ya da başka bir yoldan gidiyorsa kapat; o zaman yalnız tek kablo hesaplanır.</small></span></label>
+      </div>
+    </details>
+  </form>
+
+  <section id="out" aria-live="polite" class="wrap" style="max-width:none"></section>
+
+  <details class="doc" id="docD">
+    <summary>Nasıl hesaplanıyor</summary>
+    <div class="inner">
+      <p>Her standart kesit iki koşulla denenir; ikisini de sağlayan en ince kesit seçilir.</p>
+      <h3>1 · Yanmasın: kablo sıcaklığı</h3>
+      <p>Akım iletkende <span class="eq">W = I²·R(θ)</span> watt/metre ısı üretir. Bu ısı yalıtımdan geçip yüzeyden havaya atılır. Denge sıcaklığı şu eşitlikten bulunur:</p>
+      <p><span class="eq">I²·R(θc) = (θc − θs) / T₁ = π·D·(h_t + h_ı)·(θs − θa) · k</span></p>
+      <ul>
+        <li><span class="eq">R(θ) = R₂₀·[1 + 0,00393·(θ − 20)]</span>. NYAF için R₂₀, IEC 60228 Sınıf 5'in izin verdiği en yüksek dirençtir. Silikon için tel sayısından bulunan bakır kesitiyle <span class="eq">R₂₀ = 1/(58·A) × 1,05</span> alınır; %5 ince tel ve kalay payıdır.</li>
+        <li>Yalıtımın ısıl direnci <span class="eq">T₁ = ρ/(2π)·ln(D/d)</span>; ρ = 5 K·m/W (IEC 60287-2-1).</li>
+        <li>Doğal taşınım katsayısı <span class="eq">h_t = Nu·k_hava/D</span>; Nu, yatay silindir için Morgan bağıntısıdır: <span class="eq">Nu = C·Ra^n</span>, C ve n Rayleigh aralığına göre (Incropera Tablo 9.1; ince kablolarda Ra 10²–10⁴ için C = 0,850, n = 0,188). <span class="eq">Ra = g·β·ΔT·D³/(ν·α)</span>, hava özellikleri film sıcaklığında. Churchill–Chu bağıntısı ince kablolarda taşınımı %15–20 düşük verdiği için kullanılmadı; Morgan, IEC 60287'nin tek kablo hesabıyla %2–4 içinde örtüşüyor.</li>
+        <li>Işınım katsayısı <span class="eq">h_ı = ε·σ·(Ts⁴ − Ta⁴)/(Ts − Ta)</span>; ε = 0,9.</li>
+        <li>k: varsayılan döşeme "ayrı ayrı"dır, k = 1. + ve − birbirine değerek döşenirse birbirlerinin soğumasını engeller; o zaman IEC 60287-2-1'deki "iki bitişik kablo" ile "tek kablo" ısı atım katsayılarının oranı alınır (k ≈ 0,72, akımda yaklaşık %15 düşüş). Kartlarda bitişik döşeme için gereken kesit de ayrıca yazar.</li>
+      </ul>
+      <p>Bu ısıl-elektrik devre, Sedaghat ve de León'un (2014) IEC 60287'yi sonlu elemanlar analizi ve laboratuvar deneyiyle karşılaştırdığı çalışmada önerilen modeldir.</p>
+      <p><b>Sıcaklık sınırı.</b> Kablo en fazla ortam sıcaklığı + 25 °C'ye kadar ısınabilir; 30 °C ortamda bu en çok 55 °C demektir. Bu değer Varsayımlar'dan değiştirilebilir. Yalıtımın sürekli dayanma sıcaklığı her zaman üst sınırdır: NYAF'ın PVC yalıtımı için 70 °C, silikon için 180 °C.</p>
+      <h3>2 · Gerilimi fazla düşürmesin</h3>
+      <p><span class="eq">ΔV = I · R(θc) · L</span>. Girilen uzunluk tek kablonundur; + ve − birlikte hesaplandığı için L, bunun iki katıdır (50 cm → 100 cm iletken). Direnç, 1. adımda bulunan çalışma sıcaklığında alınır. Varsayılan sınır %3'tür (ABYC E-11'in hassas DC yükler için önerisi).</p>
+      <h3>Uzunluk neyi değiştirir?</h3>
+      <p>Isı her metrede aynı oranda oluşur ve aynı oranda atılır, bu yüzden kablonun sıcaklığı uzunluğa bağlı değildir. 10 cm'lik kablo da 10 m'lik kablo kadar ısınır. Uzunluk gerilim düşümünü belirler: kısa kablolarda kesiti ısınma, uzun kablolarda gerilim düşümü seçtirir.</p>
+      <h3>Doğrulama</h3>
+      <p>Modelin doğruluğunu sınamak için NYAF'ın 70 °C'deki akım taşıma kapasitesi, IEC 60364-5-52'deki değerlerle karşılaştırıldı (PVC 70 °C, bakır, 30 °C ortam, iki yüklü iletken). Bu karşılaştırma yalnız modeli sınar; uygulamanın kendi sınırı daha düşük olan ortam + 25 °C'dir. Yöntem F tek damarlı kabloların havada bitişik döşenmesi, yöntem C duvara kelepçeli döşemedir.</p>
+      <div class="tbl" id="valNyaf"></div>
+      <p>Ayrı döşenmiş tek kablo için model, IEC tablosunun havada döşeme (F) değerlerini 16 mm²'ye kadar %2–4 içinde veriyor (6 mm²: 53 A / tablo 54 A). Bitişik + ve − için model IEC 60287'deki bitişik kablo düşüşünü uyguladığından F değerlerinin %4–16 altında, duvara kelepçeli (C) değerlerine yakın kalıyor.</p>
+      <p>Aynı model, H01N2-D kaynak kablosu üreticisinin HD 516'ya göre verdiği değerlerle de karşılaştırıldı (25 °C ortam, 85 °C iletken, tek kablo):</p>
+      <div class="tbl" id="valH01"></div>
+      <p>Model üretici değerlerinin %6–8 altında kalıyor.</p>
+      <h3>Silikon kablo tablosu</h3>
+      <p>Silikon kablo ölçüleri (tel sayısı × 0,08 mm, dış çap) kablo üreticisinin tablosundan alındı. Hesap tablodaki AWG etiketine değil, tel sayısından bulunan gerçek bakır kesitine dayanır. Tablodaki büyük kesitler (1, 4, 5, 6, 7, 2/0, 3/0 AWG) aslında 16–95 mm²'lik metrik kablolardır ve standart AWG'den %11–20 kalındır; örneğin "1 AWG" 50 mm², yani gerçekte 1/0 AWG'dir. 9, 11, 15, 18 ve 22 AWG ise standarttan %7–10 incedir. 2 AWG için tabloda 35 mm² yazıyor ama 6700 tel 33,7 mm² ediyor.</p>
+      <p>Üreticinin "güvenli akım" sütunu sıcaklık koşulu belirtmiyor. Model bu akımlarda kablonun (ayrı döşenmiş tek kablo, 30 °C ortam) 16 AWG ve altında 32–39 °C'de, 15–12 AWG'de 46–53 °C'de kaldığını, yani 12 AWG'ye kadar üretici değerlerinin 55 °C hedefine uyduğunu gösteriyor. 11 AWG ve üstünde ise kablo 64–118 °C'ye çıkıyor. Silikon yalıtım buna dayanır ama bu değerler 55 °C hedefinin üstündedir. Bu yüzden o sütun sınır olarak kullanılmadı, yalnız karşılaştırma için gösteriliyor.</p>
+      <div class="tbl" id="valSil"></div>
+      <h3>Varsayımlar</h3>
+      <ul>
+        <li>Kablo durgun havada, güneş görmüyor. Kutu ya da batarya paketi içindeyse Varsayımlar'dan ortam sıcaklığını yükselt.</li>
+        <li>Kablo uçlarının soğutma etkisi sayılmaz. Bu, yaklaşık 20 cm'den kısa kablolarda sonucu güvenli tarafta bırakır.</li>
+        <li>Dış çaplar tipik ürün değerleridir.</li>
+      </ul>
+      <h3>Kaynaklar</h3>
+      <ol class="refs">
+        <li>A. Sedaghat, F. de León, "Thermal Analysis of Power Cables in Free Air: Evaluation and Improvement of the IEC Standard Ampacity Calculations", <i>IEEE Trans. Power Delivery</i> 29(5), 2306–2314, 2014. <a href="https://doi.org/10.1109/TPWRD.2013.2296912" target="_blank" rel="noopener">doi:10.1109/TPWRD.2013.2296912</a></li>
+        <li>V. T. Morgan, "The overall convective heat transfer from smooth circular cylinders", <i>Advances in Heat Transfer</i> 11, 199–264, 1975.</li>
+        <li>S. W. Churchill, H. H. S. Chu, "Correlating equations for laminar and turbulent free convection from a horizontal cylinder", <i>Int. J. Heat Mass Transfer</i> 18(9), 1049–1053, 1975 (karşılaştırma için). <a href="https://doi.org/10.1016/0017-9310(75)90222-7" target="_blank" rel="noopener">doi:10.1016/0017-9310(75)90222-7</a></li>
+        <li>F. P. Incropera ve ark., <i>Fundamentals of Heat and Mass Transfer</i>, Wiley: doğal taşınım (bölüm 9) ve ışınım.</li>
+        <li>IEC 60287-1-1 ve IEC 60287-2-1: kablo akım kapasitesi hesabı; iletken direnci, yalıtım ısıl direnci, serbest havada ısı atım katsayıları.</li>
+        <li>IEC 60364-5-52, Tablo C.52.1 (Schneider Electric, <a href="https://www.electrical-installation.org/enwiki/Recommended_simplified_approach_for_cable_sizing" target="_blank" rel="noopener">Electrical Installation Guide, Şekil G21</a>).</li>
+        <li>Silikon kablo ölçüleri ve "güvenli akım" değerleri: kablo üreticisinin ürün tablosu (0,08 mm kalaylı telli silikon kablo).</li>
+        <li>IEC 60228 (iletken dirençleri), EN 50525-2-31 (H05V-K / H07V-K), ASTM B258 (AWG çapları), NEC 110.14(C) (bağlantı sıcaklık sınıfı), ABYC E-11 (DC gerilim düşümü).</li>
+      </ol>
+    </div>
+  </details>
+  <footer class="foot">DC Kablo Seçici · <a href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=alt_bilgi" target="_blank" rel="noopener">Voltora Lityum Batarya</a> · voltoralityumbatarya.com.tr</footer>
+</div>
+
+<script>
+/* ================= HESAP MOTORU ================= */
+const KM = (() => {
+  const C = {RHO20: 1/58, A20: 0.00393, SIG: 5.670374e-8, G: 9.80665, RAIR: 287.05, CPAIR: 1007, P: 101325,
+             FILL: 0.78, KAWG: 1.05, EPS: 0.9, NU: 'morgan'};
+  const awgD = n => 0.127 * Math.pow(92, (36 - n) / 39);           // ASTM B258, mm
+  const awgA = n => Math.PI / 4 * awgD(n) ** 2;
+  const awgAd = n => n >= 1 ? n + ' AWG' : (1 - n) + '/0 AWG';
+  const fmtA = A => A.toLocaleString('tr-TR', {maximumFractionDigits: A < 10 ? 2 : 0});
+
+  function mk(o){
+    const Aeff = 1000 * C.RHO20 / o.R20;                       // dirençten bulunan gerçek bakır kesiti
+    const dc = Math.sqrt(4 * Aeff / (Math.PI * C.FILL));       // çok telli iletken çapı
+    const OD = Math.max(o.OD != null ? o.OD : dc + 2 * o.t, dc + 0.3);
+    return {label: o.label, Anom: o.Anom, R20: o.R20, Aeff, dc, OD, awg: o.awg};
+  }
+  // IEC 60228 Sınıf 5 en yüksek direnç (Ω/km, 20 °C) ve H05V-K/H07V-K yalıtım kalınlığı (mm)
+  const IEC5 = [[0.5,39.0,0.6],[0.75,26.0,0.6],[1,19.5,0.6],[1.5,13.3,0.7],[2.5,7.98,0.8],[4,4.95,0.8],[6,3.30,0.8],
+    [10,1.91,1.0],[16,1.21,1.0],[25,0.780,1.2],[35,0.554,1.2],[50,0.386,1.4],[70,0.272,1.4],[95,0.206,1.6],
+    [120,0.161,1.6],[150,0.129,1.8],[185,0.106,2.0],[240,0.0801,2.2]];
+  // Silikon kablo — satıcı tablosu: etiket, tablodaki mm², dış çap mm, tel sayısı (0,08 mm kalaylı), satıcının "güvenli akım"ı A
+  const SIL = [['30 AWG',0.055,0.8,11,0.6],['28 AWG',0.08,1.2,16,0.8],['26 AWG',0.15,1.5,30,1.5],['24 AWG',0.2,1.6,40,2],
+    ['22 AWG',0.3,1.7,60,3],['20 AWG',0.5,1.8,100,5],['18 AWG',0.75,2.3,150,6],['17 AWG',1.05,2.7,210,8],['16 AWG',1.26,3.0,252,10],
+    ['15 AWG',1.5,3.2,300,15],['14 AWG',2,3.5,400,20],['13 AWG',2.5,4.0,500,25],['12 AWG',3.4,4.5,680,30],['11 AWG',3.8,5.0,750,40],
+    ['10 AWG',5.25,5.5,1050,50],['9 AWG',6,6.0,1200,60],['8 AWG',8.25,6.5,1650,80],['7 AWG',12,7.2,2400,100],['6 AWG',16,8.5,3200,140],
+    ['5 AWG',20,9.5,4000,160],['4 AWG',25,11,5000,180],['2 AWG',35,12.5,6700,200],['1 AWG',50,14,10000,300],['2/0 AWG',75,15.5,15000,400],['3/0 AWG',95,18,19000,500]];
+  const STRAND = Math.PI / 4 * 0.08 * 0.08;   // tek telin kesiti, mm²
+
+  const TYPES = [
+    {id: 'sil', ad: 'Silikon kablo', kisa: 'Silikon', std: 'ince telli · yalıtım 180 °C', tins: 180, tstd: 90, rhoT: 5.0, seri: 'awg',
+     sizes: SIL.map(([label, A, od, tel, Isat]) => {
+       const Atel = tel * STRAND;                 // hesap etikete değil, gerçek bakır kesitine dayanır
+       return Object.assign(mk({label, Anom: A, R20: 1000 * C.RHO20 / Atel * C.KAWG, OD: od}), {tel, Atel, Isat});
+     })},
+    {id: 'nyaf', ad: 'Çok telli bakır (NYAF)', kisa: 'NYAF', std: 'H05V-K / H07V-K · PVC 70 °C', tins: 70, tstd: 70, rhoT: 5.0, seri: 'mm2',
+     sizes: IEC5.map(([A, R, t]) => mk({label: fmtA(A) + ' mm²', Anom: A, R20: R, t}))}
+  ];
+
+  // IEC 60287-2-1 serbest hava katsayıları (Z, E, g) — yalnız bitişik/tek oranı için
+  const ZEG = {tek: [0.21, 3.94, 0.60], ciftY: [0.29, 2.35, 0.50], ciftD: [1.42, 0.86, 0.25]};
+  const hI = (z, D) => z[0] / Math.pow(D, z[2]) + z[1];
+  function cfgRatio(cfg, D){
+    if (cfg === 'tek') return 1;
+    const De = Math.max(D, 0.010);
+    return Math.min(hI(ZEG.ciftY, De), hI(ZEG.ciftD, De)) / hI(ZEG.tek, De);
+  }
+
+  // Morgan (1975) yatay silindir bağıntısı — Incropera Tablo 9.1
+  function morgan(Ra){
+    const t = [[1e-2,0.675,0.058],[1e2,1.02,0.148],[1e4,0.850,0.188],[1e7,0.480,0.250],[Infinity,0.125,0.333]];
+    for (const [mx, c, n] of t) if (Ra <= mx) return c * Math.pow(Math.max(Ra, 1e-10), n);
+  }
+  // Yüzeyden ortama ısı atımı, W/m (doğal taşınım + ışınım)
+  function heat(ts, env, D){
+    const dT = ts - env.ta;
+    if (!(dT > 0)) return {q: 0, qc: 0, qr: 0, hc: 0, hr: 0, Nu: 0, Ra: 0};
+    const Ts = ts + 273.15, Ta = env.ta + 273.15, Tf = (Ts + Ta) / 2;
+    const mu = 1.458e-6 * Math.pow(Tf, 1.5) / (Tf + 110.4);
+    const k = 2.646e-3 * Math.pow(Tf, 1.5) / (Tf + 245.4 * Math.pow(10, -12 / Tf));
+    const rho = C.P / (C.RAIR * Tf), nu = mu / rho, al = k / (rho * C.CPAIR), Pr = nu / al;
+    const Ra = C.G / Tf * dT * D * D * D / (nu * al);
+    const nuCC = Math.pow(0.60 + 0.387 * Math.pow(Ra, 1/6) / Math.pow(1 + Math.pow(0.559 / Pr, 9/16), 8/27), 2);
+    const nuM = morgan(Ra);
+    const Nu = C.NU === 'cc' ? nuCC : C.NU === 'morgan' ? nuM : (nuCC + nuM) / 2;
+    const hc = Nu * k / D;
+    const qc = hc * Math.PI * D * dT;
+    const qr = C.EPS * C.SIG * Math.PI * D * (Ts ** 4 - Ta ** 4);
+    return {q: (qc + qr) * env.r, qc, qr, hc, hr: qr / (Math.PI * D * dT), Nu, Ra};
+  }
+
+  // Kararlı durum: I²R(θc) = (θc−θs)/T1 = q(θs)
+  function steady(sz, T, I, env){
+    const D = sz.OD / 1000, R = sz.R20 / 1000;
+    const T1 = T.rhoT / (2 * Math.PI) * Math.log(sz.OD / sz.dc);
+    const a = I * I * R * C.A20, b = I * I * R * (1 - 20 * C.A20);
+    if (!(I > 0)) return {tc: env.ta, ts: env.ta, W: 0, T1, h: heat(env.ta, env, D)};
+    const RUN = {kacak: true, tc: Infinity, ts: Infinity, W: Infinity, T1, h: null};
+    if (a * T1 >= 1) return RUN;
+    const tcOf = ts => (ts + T1 * b) / (1 - T1 * a);
+    const f = ts => heat(ts, env, D).q - (a * tcOf(ts) + b);
+    let lo = env.ta, hi = env.ta + 16;
+    while (f(hi) < 0){ if (hi - env.ta > 4000) return RUN; hi = env.ta + (hi - env.ta) * 2; }
+    for (let i = 0; i < 60; i++){ const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+    const ts = (lo + hi) / 2, tc = tcOf(ts);
+    return {tc, ts, W: a * tc + b, T1, h: heat(ts, env, D)};
+  }
+
+  const limitOf = (T, inp) => Math.min(inp.ta + inp.dT, T.tins);
+
+  function evalSize(sz, T, inp){
+    const env = {ta: inp.ta, r: cfgRatio(inp.cfg, sz.OD / 1000)};
+    const ss = steady(sz, T, inp.I, env);
+    const tlim = limitOf(T, inp);
+    const okH = !ss.kacak && ss.tc <= tlim + 1e-9;
+    const k = inp.rt ? 2 : 1;
+    const Rop = ss.kacak ? Infinity : sz.R20 / 1000 * (1 + C.A20 * (ss.tc - 20));   // Ω/m
+    const Ltot = inp.L / 100 * k;
+    const dV = inp.I * Rop * Ltot, pct = dV / inp.V * 100;
+    const okV = pct <= inp.vd + 1e-9;
+    const Lmax = inp.vd / 100 * inp.V / (inp.I * Rop * k) * 100;                     // cm, bu akımda
+    return {sz, T, env, ss, tlim, okH, okV, ok: okH && okV, Rop, Ltot, dV, pct, Lmax, loss: inp.I * inp.I * Rop * Ltot};
+  }
+
+  function pick(T, inp){
+    const ev = T.sizes.map(s => evalSize(s, T, inp));
+    const ih = ev.findIndex(e => e.okH);
+    const ia = ev.findIndex(e => e.ok);
+    return {ev, ih, ia};
+  }
+
+  function ampacity(sz, T, ta, tc, cfg){
+    const env = {ta, r: cfgRatio(cfg, sz.OD / 1000)};
+    let lo = 0, hi = 3000;
+    for (let i = 0; i < 50; i++){ const m = (lo + hi) / 2; const s = steady(sz, T, m, env); if (!s.kacak && s.tc <= tc) lo = m; else hi = m; }
+    return lo;
+  }
+
+  function awgFor(Aeff){ for (let n = 40; n >= -3; n--) if (awgA(n) / C.KAWG >= Aeff * 0.999) return n; return null; }
+  function mmFor(Aeff){ for (const [A, R] of IEC5) if (1000 * C.RHO20 / R >= Aeff * 0.999) return A; return null; }
+
+  const awgOf = A => 36 - 39 * Math.log(Math.sqrt(4 * A / Math.PI) / 0.127) / Math.log(92);   // kesitin gerçek AWG karşılığı
+  return {C, TYPES, IEC5, mk, awgA, awgAd, awgOf, awgFor, mmFor, fmtA, heat, steady, evalSize, pick, ampacity, cfgRatio, limitOf};
+})();
+window.KM = KM;
+
+/* ================= ARAYÜZ ================= */
+(() => {
+  const $ = s => document.querySelector(s);
+  const form = $('#f'), out = $('#out');
+  const KEY = 'dc-kablo-secici-v3';
+  const IDS = ['L', 'I', 'V', 'ta', 'vd', 'dT'];
+  const nf = (x, d = 1) => (x == null || !isFinite(x)) ? '—' : x.toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const nfa = x => (x == null || !isFinite(x)) ? '—' : x.toLocaleString('tr-TR', {maximumFractionDigits: x < 1 ? 3 : (x < 10 ? 2 : 1)});
+  const cm = x => !isFinite(x) ? '—' : x >= 1000 ? nf(x / 100, 1) + ' m' : nf(x, 0) + ' cm';
+
+  function load(){
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!s) return;
+    IDS.forEach(id => { if (s[id] != null) $('#' + id).value = s[id]; });
+    if (s.rt != null) $('#rt').checked = !!s.rt;
+    const r = s.cfg && form.querySelector(`input[name=cfg][value="${s.cfg}"]`); if (r) r.checked = true;
+    $('#exampleNote').hidden = true;
+  }
+  function save(){
+    const s = {rt: $('#rt').checked, cfg: form.cfg.value};
+    IDS.forEach(id => s[id] = $('#' + id).value);
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  const num = id => { const v = $('#' + id).value.trim().replace(',', '.'); const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+  const read = () => ({L: num('L'), I: num('I'), V: num('V'),
+    ta: isFinite(num('ta')) ? num('ta') : 30, vd: num('vd') > 0 ? num('vd') : 3,
+    dT: num('dT') > 0 ? num('dT') : 25, cfg: form.cfg.value, rt: $('#rt').checked});
+
+  function syncChips(){
+    document.querySelectorAll('.chips').forEach(g => {
+      const v = parseFloat($('#' + g.dataset.for).value.replace(',', '.'));
+      g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseFloat(c.dataset.v) === v)));
+    });
+  }
+  function summary(inp){
+    const tmax = inp.ta + inp.dT;
+    $('#asum').textContent = `${nf(inp.ta, 0)} °C ortam · kablo en çok +${nf(inp.dT, 0)} °C (${nf(tmax, 0)} °C) · ${inp.cfg === 'cift' ? '+ ve − yan yana' : 'kablolar ayrı'} · en çok %${nf(inp.vd, 0)} düşüm${inp.rt ? '' : ' · dönüş kablosu yok'}`;
+    $('#dThint').textContent = `${nf(inp.ta, 0)} °C ortamda kablo en çok ${nf(tmax, 0)} °C olur. Yalıtım sınırı (NYAF 70 °C, silikon 180 °C) her zaman üst sınırdır${tmax > 70 ? '; NYAF için 70 °C kullanılır' : ''}.`;
+    $('#Lhint').textContent = inp.L > 0
+      ? (inp.rt ? `+ ve − kablo toplamı ${nf(inp.L * 2, 0)} cm iletken olarak hesaplanır.` : `Yalnız ${nf(inp.L, 0)} cm tek iletken hesaplanır (dönüş başka yoldan).`)
+      : '';
+  }
+
+  const names = (T, sz) => {
+    if (T.seri === 'awg'){
+      const m = KM.mmFor(sz.Aeff), notes = [];
+      const lab = sz.label.split(' ')[0], nl = lab.includes('/0') ? 1 - parseInt(lab) : parseInt(lab), ne = KM.awgOf(sz.Atel);
+      if (Math.abs(sz.Anom - sz.Atel) / sz.Atel > 0.03) notes.push(`teller ${nfa(sz.Atel)} mm² ediyor`);
+      if (Math.abs(ne - nl) > 0.6) notes.push(`gerçek kesite göre ≈ ${KM.awgAd(Math.round(ne))}`);
+      if (m) notes.push(`aynı dirençteki NYAF ${KM.fmtA(m)} mm²`);
+      const s2 = notes.join(' · ');
+      return {big: sz.label, sub: `${nfa(sz.Anom)} mm² · ${sz.tel} tel × 0,08 mm`, sub2: s2.charAt(0).toLocaleUpperCase('tr-TR') + s2.slice(1)};
+    }
+    const n = KM.awgFor(sz.Aeff);
+    let a = n != null ? KM.awgAd(n) : '—';
+    if (n != null && n >= 1 && n % 2) a += ` (piyasada ${KM.awgAd(n - 1)})`;
+    return {big: sz.label, sub: '≈ ' + a, sub2: `Gerçek bakır kesiti ${nfa(sz.Aeff)} mm² (IEC 60228 direncinden)`};
+  };
+
+  function cableSVG(T, sz){
+    const W = 600, H = 64, cy = 32, jr = 22, cr = Math.max(4, jr * sz.dc / sz.OD);
+    let st = '';
+    for (let k = -3; k <= 3; k++){ const y = cy + k * cr / 3.4; if (Math.abs(y - cy) < cr - 1) st += `<line x1="22" x2="118" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--cu-lo)" stroke-width=".8" opacity=".55"/>`; }
+    const txt = (T.kisa + ' · ' + sz.label).toLocaleUpperCase('tr-TR');
+    return `<svg class="cable" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.kisa} ${sz.label} kablo, ölçekli">
+      <defs><linearGradient id="cu${T.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cu-hi)"/><stop offset=".55" stop-color="var(--copper)"/><stop offset="1" stop-color="var(--cu-lo)"/></linearGradient></defs>
+      <rect x="18" y="${(cy - cr).toFixed(1)}" width="110" height="${(2 * cr).toFixed(1)}" rx="${Math.min(cr, 6).toFixed(1)}" fill="url(#cu${T.id})"/>${st}
+      <rect x="112" y="${cy - jr}" width="${W - 116}" height="${2 * jr}" rx="${jr}" fill="var(--jacket)"/>
+      <text x="${(112 + W) / 2 + 6}" y="${cy + 6}" text-anchor="middle" fill="var(--jacket-ink)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" letter-spacing="1">${txt}</text></svg>`;
+  }
+
+  function card(T, P, inp, Palt){
+    if (P.ia < 0){
+      const e = P.ev[P.ev.length - 1];
+      return `<article class="card res"><div class="eyebrow"><span>${T.ad}</span><small>${T.std}</small></div>
+        <div class="big fail">Bu tipte yeterli kesit yok</div>
+        <p class="why">En kalın ${T.kisa} (${e.sz.label}) bile ${!e.okH ? 'çok ısınıyor' : 'gerilimi fazla düşürüyor'}. Kabloyu paralel çek ya da sistem gerilimini yükselt.</p></article>`;
+    }
+    const e = P.ev[P.ia], nm = names(T, e.sz);
+    const amp = KM.ampacity(e.sz, T, inp.ta, e.tlim, inp.cfg);
+    const heatPct = Math.max(2, Math.min(100, (e.ss.tc - inp.ta) / (e.tlim - inp.ta) * 100));
+    const vdPct = Math.max(2, Math.min(100, e.pct / inp.vd * 100));
+    let why;
+    if (P.ia === 0) why = `En ince ${T.kisa} kesiti bile yetiyor.`;
+    else {
+      const p = P.ev[P.ia - 1];
+      why = P.ia === P.ih
+        ? `Belirleyen: <b>ısınma</b>. Bir ince kesit (${p.sz.label}) bu akımda ${isFinite(p.ss.tc) ? nf(p.ss.tc, 0) + " °C'ye" : 'çok yüksek sıcaklığa'} çıkar; sınır ${nf(e.tlim, 0)} °C.`
+        : `Belirleyen: <b>gerilim düşümü</b>. Bir ince kesit (${p.sz.label}) ısınma açısından yeterli ama %${nf(p.pct, 1)} düşüm yapar; sınır %${nf(inp.vd, 0)}.`;
+    }
+    return `<article class="card res">
+      <div class="eyebrow"><span>${T.ad}</span><small>${T.std}</small></div>
+      <div class="big">${nm.big}</div>
+      <p class="sub">${nm.sub}</p>
+      <p class="sub2">${nm.sub2}</p>
+      ${cableSVG(T, e.sz)}
+      <div class="lines">
+        <div class="ln"><span>Kablo sıcaklığı</span><b>${nf(e.ss.tc, 0)} °C</b></div>
+        <div class="meter" aria-hidden="true"><i class="${heatPct > 85 ? 'hot' : ''}" style="width:${heatPct}%"></i></div>
+        <div class="ln-d">ortam ${nf(inp.ta, 0)} °C · sınır ${nf(e.tlim, 0)} °C</div>
+        <div class="ln"><span>Gerilim düşümü</span><b>${nf(e.dV, 2)} V · %${nf(e.pct, 1)}</b></div>
+        <div class="meter" aria-hidden="true"><i class="${vdPct > 85 ? 'hot' : ''}" style="width:${vdPct}%"></i></div>
+        <div class="ln-d">sınır %${nf(inp.vd, 0)} = ${nf(inp.V * inp.vd / 100, 2)} V · ${inp.rt ? '+ ve − toplam ' : ''}${nf(e.Ltot * 100, 0)} cm iletken</div>
+        <div class="ln"><span>Bu kesitin taşıyabileceği akım</span><b>${nf(amp, 0)} A</b></div>
+        <div class="ln"><span>Bu akımda en uzun tek kablo</span><b>${cm(e.Lmax)}</b></div>
+        ${e.sz.Isat ? `<div class="ln"><span>Üretici tablosundaki akım</span><b>${nf(e.sz.Isat, e.sz.Isat < 10 ? 1 : 0)} A</b></div>
+        <div class="ln-d">o akımda bu kablo ≈ ${nf(KM.steady(e.sz, T, e.sz.Isat, e.env).tc, 0)} °C olur</div>` : ''}
+      </div>
+      <p class="why">${why}</p>
+      ${altLine(T, P, Palt, inp)}
+    </article>`;
+  }
+
+  function altLine(T, P, Palt, inp){
+    if (!Palt) return '';
+    const how = inp.cfg === 'tek' ? 'birbirine değerek (bitişik)' : 'ayrı ayrı';
+    if (Palt.ia < 0) return `<p class="alt">+ ve − ${how} döşenirse bu tipte yeterli kesit yok.</p>`;
+    if (Palt.ia === P.ia) return `<p class="alt">+ ve − ${how} döşenirse de aynı kesit yeter.</p>`;
+    return `<p class="alt">+ ve − ${how} döşenirse: <b>${T.sizes[Palt.ia].label}</b></p>`;
+  }
+
+  function currentBlock(inp){
+    const base = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200];
+    const me = Math.round(inp.I * 10) / 10;
+    const Is = [...new Set([...base, me])].filter(x => x > 0).sort((a, b) => a - b);
+    const rows = Is.map(I => {
+      const q = Object.assign({}, inp, {I});
+      const cells = KM.TYPES.map(T => { const P = KM.pick(T, q); return P.ih >= 0 ? T.sizes[P.ih].label : '<small>yok</small>'; });
+      return `<tr class="${I === me ? 'me' : ''}"><td>${nf(I, I % 1 ? 1 : 0)} A</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+    }).join('');
+    return `<div class="card"><h2>Akıma göre en ince kablo · ${inp.cfg === 'tek' ? 'ayrı döşeme' : 'bitişik döşeme'} · +${nf(inp.dT, 0)} °C</h2>
+      <p class="lead">Yalnız ısınmaya göre en ince kesit; kısa kablolar için geçerli. Kablo uzadıkça gerilim düşümü daha kalın kablo isteyebilir; yukarıdaki kartlar ve uzunluk tablosu bunu da hesaba katar.</p>
+      <div class="tbl"><table><thead><tr><th>Akım</th>${KM.TYPES.map(T => `<th>${T.kisa}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function lengthBlock(Ps, inp){
+    const base = [10, 25, 50, 100, 150, 200, 300, 500];
+    const Ls = [...new Set([...base, Math.round(inp.L * 10) / 10])].filter(x => x > 0).sort((a, b) => a - b);
+    const cell = (T, P, L) => {
+      if (P.ih < 0) return '<small>yok</small>';
+      const k = inp.rt ? 2 : 1;
+      for (let i = P.ih; i < P.ev.length; i++){
+        const e = P.ev[i];
+        if (inp.I * e.Rop * L / 100 * k / inp.V * 100 <= inp.vd + 1e-9) return `<span class="${i > P.ih ? 'vd' : ''}">${e.sz.label}</span>`;
+      }
+      return '<small>yok</small>';
+    };
+    const rows = Ls.map(L => `<tr class="${L === Math.round(inp.L * 10) / 10 ? 'me' : ''}"><td>${cm(L)}${inp.rt ? ` <small>(toplam ${cm(2 * L)})</small>` : ''}</td>${Ps.map(([T, P]) => `<td>${cell(T, P, L)}</td>`).join('')}</tr>`).join('');
+    const parts = Ps.filter(([T, P]) => P.ih >= 0).map(([T, P]) => {
+      const e = P.ev[P.ih];
+      return `${T.kisa}: ısınma için en az <b>${e.sz.label}</b>, bu kesit ${nf(inp.I, 0)} A'de <b>${cm(e.Lmax)}</b>'ye kadar yetiyor`;
+    });
+    return `<div class="card"><h2>Uzunluğa göre kesit · ${nf(inp.I, 0)} A, ${nf(inp.V, 0)} V</h2>
+      <p class="lead">Kablonun ısınması uzunluğa bağlı değildir; uzunluk gerilim düşümünü belirler. ${parts.join('. ')}. Daha uzun kablolarda gerilim düşümü yüzünden daha kalın kablo gerekir (tabloda renkli).</p>
+      <div class="tbl"><table><thead><tr><th>Tek kablo</th>${Ps.map(([T]) => `<th>${T.kisa}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function render(){
+    syncChips();
+    const inp = read();
+    summary(inp);
+    if (!(inp.L > 0) || !(inp.I > 0) || !(inp.V > 0)){
+      out.innerHTML = '<div class="card"><p class="empty">Kablo uzunluğunu, akımı ve sistem gerilimini yaz; uygun kablo burada çıkar.</p></div>';
+      return;
+    }
+    const Ps = KM.TYPES.map(T => [T, KM.pick(T, inp)]);
+    const notes = [
+      '<b>Bağlantılar dahil değil:</b> pabuç, sigorta, şalter ve konnektörler de gerilim düşürür ve ısınır; her sıkı bağlantı tipik olarak 0,05–0,2 mΩ ekler.',
+      '<b>Silikonda kalite:</b> ucuz silikon kablolarda bakır kaplı alüminyum (CCA) ya da eksik tel yaygındır; direnci yaklaşık 1,5 kat olur ve bu sonuç geçersizleşir. İletkenin içi bakır renkli olmalı.',
+      inp.ta < 35 ? '<b>Kutu ya da paket içi:</b> kablo kapalı bir kutudaysa Varsayımlar\'dan ortam sıcaklığını 40 °C yap.' : ''
+    ].filter(Boolean);
+    const alt = Object.assign({}, inp, {cfg: inp.cfg === 'tek' ? 'cift' : 'tek'});
+    out.innerHTML = `<div class="cards">${Ps.map(([T, P]) => card(T, P, inp, KM.pick(T, alt))).join('')}</div>
+      ${lengthBlock(Ps, inp)}
+      ${currentBlock(inp)}
+      <ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  }
+
+  // Doğrulama tabloları (sayfa açılışında bir kez)
+  function validation(){
+    const N = KM.TYPES.find(t => t.id === 'nyaf');
+    const iecC = {1.5:19.5, 2.5:27, 4:36, 6:46, 10:63, 16:85, 25:110, 35:137, 50:167};
+    const iecF = {1.5:23, 2.5:31, 4:42, 6:54, 10:75, 16:100, 25:127, 35:158, 50:192};
+    let r = '';
+    for (const s of N.sizes){
+      if (!(s.Anom in iecF)) continue;
+      const m = KM.ampacity(s, N, 30, 70, 'cift'), m1 = KM.ampacity(s, N, 30, 70, 'tek');
+      r += `<tr><td>${s.label}</td><td>${nf(m, 0)}</td><td>${nf(m1, 0)}</td><td>${nf(iecF[s.Anom], 0)}</td><td>${nf(iecC[s.Anom], 1)}</td></tr>`;
+    }
+    $('#valNyaf').innerHTML = `<table><thead><tr><th>Kesit</th><th>Model bitişik</th><th>Model ayrı</th><th>IEC yöntem F</th><th>IEC yöntem C</th></tr></thead><tbody>${r}</tbody></table>`;
+    const H = {rhoT: 5.0};
+    const ref = [[16,1.21,9.1,135],[25,0.78,10.3,180],[50,0.386,13.4,285],[95,0.206,17.4,430],[150,0.129,21.4,580],[240,0.0801,26.4,780]];
+    let h = '';
+    for (const [A, R, od, I] of ref){
+      const s = KM.mk({label: A + ' mm²', Anom: A, R20: R, OD: od});
+      const m = KM.ampacity(s, H, 25, 85, 'tek');
+      h += `<tr><td>${A} mm²</td><td>${nf(m, 0)}</td><td>${I}</td><td>${nf((m / I - 1) * 100, 0)}%</td></tr>`;
+    }
+    $('#valH01').innerHTML = `<table><thead><tr><th>Kesit</th><th>Model (A)</th><th>Üretici (A)</th><th>Fark</th></tr></thead><tbody>${h}</tbody></table>`;
+    const S = KM.TYPES.find(t => t.id === 'sil');
+    let s2 = '';
+    for (const s of S.sizes){
+      const tt = KM.steady(s, S, s.Isat, {ta: 30, r: 1}).tc;
+      const a50 = KM.ampacity(s, S, 30, 55, 'tek');
+      s2 += `<tr><td>${s.label}</td><td>${nfa(s.Atel)}</td><td>${nf(s.Isat, s.Isat < 10 ? 1 : 0)}</td><td>${nf(tt, 0)}</td><td>${nf(a50, a50 < 10 ? 1 : 0)}</td></tr>`;
+    }
+    $('#valSil').innerHTML = `<table><thead><tr><th>Kablo</th><th>Tel kesiti mm²</th><th>Üretici akımı A</th><th>O akımda °C</th><th>55 °C için A</th></tr></thead><tbody>${s2}</tbody></table>`;
+  }
+
+  let t = 0;
+  function changed(){ $('#exampleNote').hidden = true; save(); clearTimeout(t); t = setTimeout(render, 80); }
+  form.addEventListener('input', changed);
+  form.addEventListener('change', changed);
+  form.addEventListener('submit', ev => ev.preventDefault());
+  document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', ev => {
+    const c = ev.target.closest('.chip'); if (!c) return;
+    $('#' + g.dataset.for).value = c.dataset.v; changed();
+  }));
+  load();
+  render();
+  validation();
+})();
+</script>

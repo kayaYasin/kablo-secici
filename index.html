@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#25313A">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
+<title>DC Kablo Seçici</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="DC kablo kesiti: uzunluk ve akımdan, yanmayacak ve fazla gerilim düşürmeyecek silikon ve çok telli bakır (NYAF) kablo, mm² ve AWG.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=JetBrains+Mono:wght@400;600;700&display=swap">
+<style>
+/* Düzen: tek sütun; girişler üstte, altında iki kablo tipinin sonucu yan yana (telefonda alt alta), sonra uzunluk tablosu. */
+:root{
+  --bg:#ECF0F1; --surface:#FFFFFF; --sunk:#F4F7F8; --ink:#13212A; --muted:#55656D; --line:#D3DCE0;
+  --copper:#A4461D; --copper-ink:#FFFFFF; --copper-soft:#F5E4D9; --cu-hi:#D98A5C; --cu-lo:#8A3A17;
+  --jacket:#25313A; --jacket-ink:#D7E0E4;
+  --ok:#14724A; --ok-soft:#DFF1E7; --bad:#B3261E; --bad-soft:#FBE6E3; --warn:#875700; --warn-soft:#FAEFD3;
+  --focus:#1D6FD1;
+  --f-disp:"Archivo","Arial Narrow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-text:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"SFMono-Regular",Consolas,"Roboto Mono",monospace;
+  --r:14px;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0E1417; --surface:#162026; --sunk:#111A1F; --ink:#E4EBEE; --muted:#93A4AB; --line:#2A3940;
+  --copper:#E0895A; --copper-ink:#1A0E08; --copper-soft:#3A2419; --cu-hi:#EDA77E; --cu-lo:#A4502A;
+  --jacket:#0B1013; --jacket-ink:#B9C6CC;
+  --ok:#4CC48C; --ok-soft:#163327; --bad:#F2786C; --bad-soft:#3A1B18; --warn:#E3B54F; --warn-soft:#352A12;
+  --focus:#6AA8F5; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0E1417; --surface:#162026; --sunk:#111A1F; --ink:#E4EBEE; --muted:#93A4AB; --line:#2A3940;
+  --copper:#E0895A; --copper-ink:#1A0E08; --copper-soft:#3A2419; --cu-hi:#EDA77E; --cu-lo:#A4502A;
+  --jacket:#0B1013; --jacket-ink:#B9C6CC;
+  --ok:#4CC48C; --ok-soft:#163327; --bad:#F2786C; --bad-soft:#3A1B18; --warn:#E3B54F; --warn-soft:#352A12;
+  --focus:#6AA8F5; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-text);font-size:15px;line-height:1.5;
+  padding-block:0 40px}
+.wrap{max-width:980px;margin:0 auto;display:grid;gap:14px}
+.page{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* Marka bandı: Voltora siyahı + logo limonu; iki temada da aynı kalır */
+.brand{--lime:#A4C307;background:#0D0F0A;color:#F3F6EA;position:relative;overflow:hidden;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:env(safe-area-inset-top,0px)}
+.brand .bolt{position:absolute;right:-24px;top:-12px;height:135%;width:auto;opacity:.18;pointer-events:none}
+.brand-in{position:relative;max-width:980px;margin:0 auto;display:grid;gap:10px 24px;align-items:center;
+  padding-block:16px 18px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.brand-top{display:flex;align-items:center;justify-content:space-between;gap:10px 14px;flex-wrap:wrap}
+.logo{display:inline-flex;background:#FFFFFF;border-radius:10px;padding:5px 10px;line-height:0}
+.logo img{height:46px;width:auto;max-width:100%}
+.site{color:var(--lime);font:600 14px var(--f-text);text-decoration:none;border-bottom:1px solid rgba(164,195,7,.45);white-space:nowrap}
+.site:hover,.site:focus-visible{border-bottom-color:var(--lime)}
+.slogan{font-family:var(--f-disp);font-stretch:118%;font-weight:800;font-size:clamp(25px,6.4vw,34px);line-height:1.05;margin:2px 0 0;color:#FFFFFF;text-wrap:balance}
+.pitch{margin:6px 0 0;font-size:14.5px;color:#C9D1BB;max-width:60ch}
+.pitch b{color:#FFFFFF;font-weight:650}
+.cta{justify-self:start;display:inline-flex;align-items:center;gap:8px;min-height:44px;background:var(--lime);color:#0D0F0A;
+  font:700 15px var(--f-text);padding:10px 18px;border-radius:999px;text-decoration:none}
+.cta:hover{filter:brightness(1.08)}
+.cta:focus-visible,.logo:focus-visible,.site:focus-visible{outline:2px solid #FFFFFF;outline-offset:3px}
+@media (min-width:760px){
+  .brand-in{grid-template-columns:auto minmax(0,1fr) auto;padding-block:18px 20px}
+  .brand-top{flex-direction:column;align-items:flex-start;gap:8px}
+  .slogan{margin:0}
+}
+.foot{font-size:13px;color:var(--muted);text-align:center;padding:6px 0 0}
+.foot a{color:var(--copper);font-weight:600;text-decoration:none}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+
+.top{padding-block:20px 2px}
+.kicker{font:600 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.top h1{font-family:var(--f-disp);font-stretch:118%;font-weight:780;font-size:clamp(26px,6vw,36px);line-height:1.05;margin:0;letter-spacing:-.01em}
+.top h1 span{color:var(--copper)}
+.top p{margin:6px 0 0;color:var(--muted);max-width:62ch}
+
+.card{background:var(--surface);border-radius:var(--r);padding:18px;min-width:0}
+.card h2{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 12px}
+
+/* Girişler */
+form{display:grid;gap:12px}
+.row3{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row3 .fld:nth-child(3){grid-column:1/-1}
+@media (min-width:640px){ .row3{grid-template-columns:1fr 1fr 1fr} .row3 .fld:nth-child(3){grid-column:auto} }
+.fld{display:grid;gap:6px;min-width:0}
+.fld > label,.lbl{font-size:13.5px;color:var(--muted);font-weight:500}
+.inbox{display:flex;align-items:center;background:var(--sunk);border:1px solid var(--line);border-radius:10px;min-width:0}
+.inbox:focus-within{border-color:var(--focus)}
+.inbox input{flex:1;min-width:0;width:100%;border:0;background:transparent;color:var(--ink);font:700 22px/1.2 var(--f-mono);padding:11px 0 11px 12px;font-variant-numeric:tabular-nums}
+.inbox input:focus{outline:none}
+.unit{padding:0 12px 0 6px;color:var(--muted);font:500 15px var(--f-mono);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{appearance:none;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;padding:5px 11px;font:500 13px var(--f-mono);cursor:pointer;font-variant-numeric:tabular-nums}
+.chip[aria-pressed="true"]{background:var(--copper);border-color:var(--copper);color:var(--copper-ink)}
+.hint{font-size:12.5px;color:var(--muted);margin:0}
+.example{font-size:12.5px;color:var(--warn);margin:0}
+
+details.assume{border-top:1px solid var(--line);padding-top:10px}
+details.assume > summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;font-size:13px;color:var(--muted)}
+details.assume > summary::-webkit-details-marker{display:none}
+details.assume > summary b{font:700 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--copper)}
+details.assume > summary b::after{content:" ▸"}
+details.assume[open] > summary b::after{content:" ▾"}
+details.assume .inner{display:grid;gap:14px;padding-top:14px}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg label{display:grid;place-items:center;text-align:center;padding:9px 6px;font-size:13px;line-height:1.25;cursor:pointer;border-left:1px solid var(--line);background:var(--sunk)}
+.seg label:first-child{border-left:0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label:has(input:checked){background:var(--copper);color:var(--copper-ink);font-weight:600}
+.seg label:has(input:focus-visible){outline:2px solid var(--focus);outline-offset:-3px}
+.switch{display:flex;align-items:flex-start;gap:12px;cursor:pointer;font-size:14px}
+.switch input{appearance:none;flex:none;width:42px;height:24px;border-radius:999px;background:var(--line);position:relative;margin:1px 0 0;cursor:pointer}
+.switch input::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--surface);transition:transform .15s}
+.switch input:checked{background:var(--copper)}
+.switch input:checked::after{transform:translateX(18px)}
+.switch small{display:block;color:var(--muted);font-size:12.5px}
+
+/* Sonuç kartları */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.res .eyebrow{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.res .eyebrow span{font-weight:650;font-size:15px}
+.res .eyebrow small{font:600 12px var(--f-mono);color:var(--muted);white-space:nowrap}
+.big{font-family:var(--f-disp);font-stretch:125%;font-weight:800;font-size:clamp(46px,13vw,64px);line-height:.95;letter-spacing:-.02em;margin:10px 0 2px}
+.big.fail{color:var(--bad);font-size:26px;font-stretch:105%;line-height:1.2}
+.sub{font:600 17px var(--f-mono);color:var(--copper);margin:0}
+.sub2{font-size:13px;color:var(--muted);margin:2px 0 0}
+.cable{display:block;width:100%;height:auto;margin:14px 0 2px}
+.lines{display:grid;gap:4px;margin-top:12px}
+.ln{display:flex;justify-content:space-between;gap:10px;align-items:baseline;font-size:14px;margin-top:8px}
+.ln b{font:700 16px var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.meter{height:8px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);overflow:hidden}
+.meter i{display:block;height:100%;background:var(--ok);border-radius:999px}
+.meter i.hot{background:var(--warn)}
+.ln-d{font-size:12px;color:var(--muted)}
+.why{margin:14px 0 0;font-size:14px;padding:10px 12px;border-radius:10px;background:var(--sunk)}
+.why b{font-weight:650}
+.alt{margin:8px 0 0;font-size:13.5px;color:var(--muted)}
+.alt b{color:var(--ink);font-family:var(--f-mono)}
+
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font:600 11px/1.2 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+td{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+td small{font-family:var(--f-text);color:var(--muted)}
+tr.me td{background:var(--copper-soft);font-weight:700}
+td .vd{color:var(--copper);font-weight:700}
+.lead{margin:0 0 12px;font-size:14.5px;max-width:70ch}
+.lead b{font-weight:650}
+.notes{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.notes li{font-size:13.5px;padding:9px 12px;border-radius:10px;background:var(--warn-soft)}
+.notes li b{color:var(--warn)}
+
+details.doc{background:var(--surface);border-radius:var(--r);padding:0 18px}
+details.doc > summary{padding:16px 0;cursor:pointer;font:700 11px/1.2 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+details.doc[open] > summary{color:var(--copper)}
+.doc .inner{padding-bottom:18px;max-width:74ch}
+.doc .inner p,.doc .inner li{font-size:14px}
+.doc ol,.doc ul{padding-left:20px;display:grid;gap:8px;margin:0}
+.doc h3{font:650 15px var(--f-text);margin:20px 0 8px}
+.doc .eq{font-family:var(--f-mono);font-size:13px;background:var(--sunk);border-radius:8px;padding:3px 8px;overflow-wrap:anywhere}
+.doc table{font-size:13px;min-width:420px}
+.doc td,.doc th{text-align:right;padding:7px 8px}
+.doc td:first-child,.doc th:first-child{text-align:left}
+.refs li{overflow-wrap:anywhere}
+.refs a{color:var(--copper)}
+.empty{color:var(--muted)}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+
+<header class="brand">
+  <svg class="bolt" viewBox="0 0 100 160" aria-hidden="true"><polygon points="64,0 16,94 46,94 30,160 86,56 56,56 76,0" fill="#A4C307"/></svg>
+  <div class="brand-in">
+    <div class="brand-top">
+      <a class="logo" href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=logo" target="_blank" rel="noopener"><img src="data:image/png;base64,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" alt="Voltora Lityum Batarya" width="193" height="128"></a>
+      <a class="site" href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=site_adresi" target="_blank" rel="noopener">voltoralityumbatarya.com.tr ↗</a>
+    </div>
+    <div>
+      <p class="slogan">Enerjin her yerde yanında.</p>
+      <p class="pitch">Voltora LiFePO4 taşınabilir güç kaynağı: <b>192 Wh</b>, 12 V XT60 çıkış ve 2 × 100 W USB-C. Kampta, karavanda, iş başında.</p>
+    </div>
+    <a class="cta" href="https://voltoralityumbatarya.com.tr/voltora-192wh-lifepo4-powerbank-12v-tasinabilir-guc-kaynagi?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=tasinabilir_enerji&amp;utm_content=buton" target="_blank" rel="noopener">Taşınabilir güç kaynağını incele →</a>
+  </div>
+</header>
+
+<div class="wrap page">
+  <header class="top">
+    <div class="kicker">DC · silikon ve NYAF · mm² / AWG</div>
+    <h1>DC Kablo <span>Seçici</span></h1>
+    <p>Tek kablonun uzunluğunu ve akımı yaz. Ortamın en fazla 25 °C üstüne ısınacak ve gerilimi fazla düşürmeyecek en ince kablo, iki tip için ayrı ayrı çıkar.</p>
+  </header>
+
+  <form id="f" class="card" autocomplete="off" novalidate>
+    <div class="row3">
+      <div class="fld">
+        <label for="L">Tek kablonun uzunluğu</label>
+        <div class="inbox"><input id="L" inputmode="decimal" value="50"><span class="unit">cm</span></div>
+      </div>
+      <div class="fld">
+        <label for="I">Akım</label>
+        <div class="inbox"><input id="I" inputmode="decimal" value="40"><span class="unit">A</span></div>
+      </div>
+      <div class="fld">
+        <label for="V">Sistem gerilimi</label>
+        <div class="inbox"><input id="V" inputmode="decimal" value="12"><span class="unit">V</span></div>
+      </div>
+    </div>
+    <p class="hint" id="Lhint"></p>
+    <div class="chips" data-for="V" aria-label="Gerilim hazır değerleri">
+      <button type="button" class="chip" data-v="12">12 V</button>
+      <button type="button" class="chip" data-v="24">24 V</button>
+      <button type="button" class="chip" data-v="36">36 V</button>
+      <button type="button" class="chip" data-v="48">48 V</button>
+      <button type="button" class="chip" data-v="60">60 V</button>
+      <button type="button" class="chip" data-v="72">72 V</button>
+    </div>
+    <p class="example" id="exampleNote">Örnek değerlerle açıldı; kendi değerlerini yazınca sonuç anında değişir.</p>
+
+    <details class="assume" id="setD">
+      <summary><b>Varsayımlar</b><span id="asum"></span></summary>
+      <div class="inner">
+        <div class="fld">
+          <label for="ta">Ortam sıcaklığı</label>
+          <div class="inbox"><input id="ta" inputmode="decimal" value="30"><span class="unit">°C</span></div>
+          <div class="chips" data-for="ta">
+            <button type="button" class="chip" data-v="25">25 °C</button>
+            <button type="button" class="chip" data-v="30">30 °C</button>
+            <button type="button" class="chip" data-v="40">40 °C kutu içi</button>
+            <button type="button" class="chip" data-v="50">50 °C</button>
+          </div>
+        </div>
+        <div class="fld">
+          <label for="dT">Kablo en fazla kaç derece ısınabilir (ortamın üstüne)</label>
+          <div class="inbox"><input id="dT" inputmode="decimal" value="25"><span class="unit">+°C</span></div>
+          <div class="chips" data-for="dT">
+            <button type="button" class="chip" data-v="10">+10</button>
+            <button type="button" class="chip" data-v="20">+20</button>
+            <button type="button" class="chip" data-v="25">+25</button>
+            <button type="button" class="chip" data-v="30">+30</button>
+            <button type="button" class="chip" data-v="40">+40</button>
+          </div>
+          <p class="hint" id="dThint"></p>
+        </div>
+        <div class="fld">
+          <label for="vd">İzin verilen gerilim düşümü</label>
+          <div class="inbox"><input id="vd" inputmode="decimal" value="3"><span class="unit">%</span></div>
+          <div class="chips" data-for="vd">
+            <button type="button" class="chip" data-v="2">%2</button>
+            <button type="button" class="chip" data-v="3">%3</button>
+            <button type="button" class="chip" data-v="5">%5</button>
+            <button type="button" class="chip" data-v="10">%10</button>
+          </div>
+        </div>
+        <div class="fld">
+          <span class="lbl" id="cfgLbl">Döşeme</span>
+          <div class="seg" role="radiogroup" aria-labelledby="cfgLbl">
+            <label><input type="radio" name="cfg" value="tek" checked>Ayrı ayrı (en ince)</label>
+            <label><input type="radio" name="cfg" value="cift">+ ve − bitişik</label>
+          </div>
+        </div>
+        <label class="switch" for="rt"><input type="checkbox" id="rt" checked>
+          <span>+ ve − kablonun her biri bu uzunlukta (toplam × 2)
+          <small>Dönüş şasiden ya da başka bir yoldan gidiyorsa kapat; o zaman yalnız tek kablo hesaplanır.</small></span></label>
+      </div>
+    </details>
+  </form>
+
+  <section id="out" aria-live="polite" class="wrap" style="max-width:none"></section>
+
+  <details class="doc" id="docD">
+    <summary>Nasıl hesaplanıyor</summary>
+    <div class="inner">
+      <p>Her standart kesit iki koşulla denenir; ikisini de sağlayan en ince kesit seçilir.</p>
+      <h3>1 · Yanmasın: kablo sıcaklığı</h3>
+      <p>Akım iletkende <span class="eq">W = I²·R(θ)</span> watt/metre ısı üretir. Bu ısı yalıtımdan geçip yüzeyden havaya atılır. Denge sıcaklığı şu eşitlikten bulunur:</p>
+      <p><span class="eq">I²·R(θc) = (θc − θs) / T₁ = π·D·(h_t + h_ı)·(θs − θa) · k</span></p>
+      <ul>
+        <li><span class="eq">R(θ) = R₂₀·[1 + 0,00393·(θ − 20)]</span>. NYAF için R₂₀, IEC 60228 Sınıf 5'in izin verdiği en yüksek dirençtir. Silikon için tel sayısından bulunan bakır kesitiyle <span class="eq">R₂₀ = 1/(58·A) × 1,05</span> alınır; %5 ince tel ve kalay payıdır.</li>
+        <li>Yalıtımın ısıl direnci <span class="eq">T₁ = ρ/(2π)·ln(D/d)</span>; ρ = 5 K·m/W (IEC 60287-2-1).</li>
+        <li>Doğal taşınım katsayısı <span class="eq">h_t = Nu·k_hava/D</span>; Nu, yatay silindir için Morgan bağıntısıdır: <span class="eq">Nu = C·Ra^n</span>, C ve n Rayleigh aralığına göre (Incropera Tablo 9.1; ince kablolarda Ra 10²–10⁴ için C = 0,850, n = 0,188). <span class="eq">Ra = g·β·ΔT·D³/(ν·α)</span>, hava özellikleri film sıcaklığında. Churchill–Chu bağıntısı ince kablolarda taşınımı %15–20 düşük verdiği için kullanılmadı; Morgan, IEC 60287'nin tek kablo hesabıyla %2–4 içinde örtüşüyor.</li>
+        <li>Işınım katsayısı <span class="eq">h_ı = ε·σ·(Ts⁴ − Ta⁴)/(Ts − Ta)</span>; ε = 0,9.</li>
+        <li>k: varsayılan döşeme "ayrı ayrı"dır, k = 1. + ve − birbirine değerek döşenirse birbirlerinin soğumasını engeller; o zaman IEC 60287-2-1'deki "iki bitişik kablo" ile "tek kablo" ısı atım katsayılarının oranı alınır (k ≈ 0,72, akımda yaklaşık %15 düşüş). Kartlarda bitişik döşeme için gereken kesit de ayrıca yazar.</li>
+      </ul>
+      <p>Bu ısıl-elektrik devre, Sedaghat ve de León'un (2014) IEC 60287'yi sonlu elemanlar analizi ve laboratuvar deneyiyle karşılaştırdığı çalışmada önerilen modeldir.</p>
+      <p><b>Sıcaklık sınırı.</b> Kablo en fazla ortam sıcaklığı + 25 °C'ye kadar ısınabilir; 30 °C ortamda bu en çok 55 °C demektir. Bu değer Varsayımlar'dan değiştirilebilir. Yalıtımın sürekli dayanma sıcaklığı her zaman üst sınırdır: NYAF'ın PVC yalıtımı için 70 °C, silikon için 180 °C.</p>
+      <h3>2 · Gerilimi fazla düşürmesin</h3>
+      <p><span class="eq">ΔV = I · R(θc) · L</span>. Girilen uzunluk tek kablonundur; + ve − birlikte hesaplandığı için L, bunun iki katıdır (50 cm → 100 cm iletken). Direnç, 1. adımda bulunan çalışma sıcaklığında alınır. Varsayılan sınır %3'tür (ABYC E-11'in hassas DC yükler için önerisi).</p>
+      <h3>Uzunluk neyi değiştirir?</h3>
+      <p>Isı her metrede aynı oranda oluşur ve aynı oranda atılır, bu yüzden kablonun sıcaklığı uzunluğa bağlı değildir. 10 cm'lik kablo da 10 m'lik kablo kadar ısınır. Uzunluk gerilim düşümünü belirler: kısa kablolarda kesiti ısınma, uzun kablolarda gerilim düşümü seçtirir.</p>
+      <h3>Doğrulama</h3>
+      <p>Modelin doğruluğunu sınamak için NYAF'ın 70 °C'deki akım taşıma kapasitesi, IEC 60364-5-52'deki değerlerle karşılaştırıldı (PVC 70 °C, bakır, 30 °C ortam, iki yüklü iletken). Bu karşılaştırma yalnız modeli sınar; uygulamanın kendi sınırı daha düşük olan ortam + 25 °C'dir. Yöntem F tek damarlı kabloların havada bitişik döşenmesi, yöntem C duvara kelepçeli döşemedir.</p>
+      <div class="tbl" id="valNyaf"></div>
+      <p>Ayrı döşenmiş tek kablo için model, IEC tablosunun havada döşeme (F) değerlerini 16 mm²'ye kadar %2–4 içinde veriyor (6 mm²: 53 A / tablo 54 A). Bitişik + ve − için model IEC 60287'deki bitişik kablo düşüşünü uyguladığından F değerlerinin %4–16 altında, duvara kelepçeli (C) değerlerine yakın kalıyor.</p>
+      <p>Aynı model, H01N2-D kaynak kablosu üreticisinin HD 516'ya göre verdiği değerlerle de karşılaştırıldı (25 °C ortam, 85 °C iletken, tek kablo):</p>
+      <div class="tbl" id="valH01"></div>
+      <p>Model üretici değerlerinin %6–8 altında kalıyor.</p>
+      <h3>Silikon kablo tablosu</h3>
+      <p>Silikon kablo ölçüleri (tel sayısı × 0,08 mm, dış çap) kablo üreticisinin tablosundan alındı. Hesap tablodaki AWG etiketine değil, tel sayısından bulunan gerçek bakır kesitine dayanır. Tablodaki büyük kesitler (1, 4, 5, 6, 7, 2/0, 3/0 AWG) aslında 16–95 mm²'lik metrik kablolardır ve standart AWG'den %11–20 kalındır; örneğin "1 AWG" 50 mm², yani gerçekte 1/0 AWG'dir. 9, 11, 15, 18 ve 22 AWG ise standarttan %7–10 incedir. 2 AWG için tabloda 35 mm² yazıyor ama 6700 tel 33,7 mm² ediyor.</p>
+      <p>Üreticinin "güvenli akım" sütunu sıcaklık koşulu belirtmiyor. Model bu akımlarda kablonun (ayrı döşenmiş tek kablo, 30 °C ortam) 16 AWG ve altında 32–39 °C'de, 15–12 AWG'de 46–53 °C'de kaldığını, yani 12 AWG'ye kadar üretici değerlerinin 55 °C hedefine uyduğunu gösteriyor. 11 AWG ve üstünde ise kablo 64–118 °C'ye çıkıyor. Silikon yalıtım buna dayanır ama bu değerler 55 °C hedefinin üstündedir. Bu yüzden o sütun sınır olarak kullanılmadı, yalnız karşılaştırma için gösteriliyor.</p>
+      <div class="tbl" id="valSil"></div>
+      <h3>Varsayımlar</h3>
+      <ul>
+        <li>Kablo durgun havada, güneş görmüyor. Kutu ya da batarya paketi içindeyse Varsayımlar'dan ortam sıcaklığını yükselt.</li>
+        <li>Kablo uçlarının soğutma etkisi sayılmaz. Bu, yaklaşık 20 cm'den kısa kablolarda sonucu güvenli tarafta bırakır.</li>
+        <li>Dış çaplar tipik ürün değerleridir.</li>
+      </ul>
+      <h3>Kaynaklar</h3>
+      <ol class="refs">
+        <li>A. Sedaghat, F. de León, "Thermal Analysis of Power Cables in Free Air: Evaluation and Improvement of the IEC Standard Ampacity Calculations", <i>IEEE Trans. Power Delivery</i> 29(5), 2306–2314, 2014. <a href="https://doi.org/10.1109/TPWRD.2013.2296912" target="_blank" rel="noopener">doi:10.1109/TPWRD.2013.2296912</a></li>
+        <li>V. T. Morgan, "The overall convective heat transfer from smooth circular cylinders", <i>Advances in Heat Transfer</i> 11, 199–264, 1975.</li>
+        <li>S. W. Churchill, H. H. S. Chu, "Correlating equations for laminar and turbulent free convection from a horizontal cylinder", <i>Int. J. Heat Mass Transfer</i> 18(9), 1049–1053, 1975 (karşılaştırma için). <a href="https://doi.org/10.1016/0017-9310(75)90222-7" target="_blank" rel="noopener">doi:10.1016/0017-9310(75)90222-7</a></li>
+        <li>F. P. Incropera ve ark., <i>Fundamentals of Heat and Mass Transfer</i>, Wiley: doğal taşınım (bölüm 9) ve ışınım.</li>
+        <li>IEC 60287-1-1 ve IEC 60287-2-1: kablo akım kapasitesi hesabı; iletken direnci, yalıtım ısıl direnci, serbest havada ısı atım katsayıları.</li>
+        <li>IEC 60364-5-52, Tablo C.52.1 (Schneider Electric, <a href="https://www.electrical-installation.org/enwiki/Recommended_simplified_approach_for_cable_sizing" target="_blank" rel="noopener">Electrical Installation Guide, Şekil G21</a>).</li>
+        <li>Silikon kablo ölçüleri ve "güvenli akım" değerleri: kablo üreticisinin ürün tablosu (0,08 mm kalaylı telli silikon kablo).</li>
+        <li>IEC 60228 (iletken dirençleri), EN 50525-2-31 (H05V-K / H07V-K), ASTM B258 (AWG çapları), NEC 110.14(C) (bağlantı sıcaklık sınıfı), ABYC E-11 (DC gerilim düşümü).</li>
+      </ol>
+    </div>
+  </details>
+  <footer class="foot">DC Kablo Seçici · <a href="https://voltoralityumbatarya.com.tr/?utm_source=kablo_secici&amp;utm_medium=uygulama&amp;utm_campaign=marka_bandi&amp;utm_content=alt_bilgi" target="_blank" rel="noopener">Voltora Lityum Batarya</a> · voltoralityumbatarya.com.tr</footer>
+</div>
+
+<script>
+/* ================= HESAP MOTORU ================= */
+const KM = (() => {
+  const C = {RHO20: 1/58, A20: 0.00393, SIG: 5.670374e-8, G: 9.80665, RAIR: 287.05, CPAIR: 1007, P: 101325,
+             FILL: 0.78, KAWG: 1.05, EPS: 0.9, NU: 'morgan'};
+  const awgD = n => 0.127 * Math.pow(92, (36 - n) / 39);           // ASTM B258, mm
+  const awgA = n => Math.PI / 4 * awgD(n) ** 2;
+  const awgAd = n => n >= 1 ? n + ' AWG' : (1 - n) + '/0 AWG';
+  const fmtA = A => A.toLocaleString('tr-TR', {maximumFractionDigits: A < 10 ? 2 : 0});
+
+  function mk(o){
+    const Aeff = 1000 * C.RHO20 / o.R20;                       // dirençten bulunan gerçek bakır kesiti
+    const dc = Math.sqrt(4 * Aeff / (Math.PI * C.FILL));       // çok telli iletken çapı
+    const OD = Math.max(o.OD != null ? o.OD : dc + 2 * o.t, dc + 0.3);
+    return {label: o.label, Anom: o.Anom, R20: o.R20, Aeff, dc, OD, awg: o.awg};
+  }
+  // IEC 60228 Sınıf 5 en yüksek direnç (Ω/km, 20 °C) ve H05V-K/H07V-K yalıtım kalınlığı (mm)
+  const IEC5 = [[0.5,39.0,0.6],[0.75,26.0,0.6],[1,19.5,0.6],[1.5,13.3,0.7],[2.5,7.98,0.8],[4,4.95,0.8],[6,3.30,0.8],
+    [10,1.91,1.0],[16,1.21,1.0],[25,0.780,1.2],[35,0.554,1.2],[50,0.386,1.4],[70,0.272,1.4],[95,0.206,1.6],
+    [120,0.161,1.6],[150,0.129,1.8],[185,0.106,2.0],[240,0.0801,2.2]];
+  // Silikon kablo — satıcı tablosu: etiket, tablodaki mm², dış çap mm, tel sayısı (0,08 mm kalaylı), satıcının "güvenli akım"ı A
+  const SIL = [['30 AWG',0.055,0.8,11,0.6],['28 AWG',0.08,1.2,16,0.8],['26 AWG',0.15,1.5,30,1.5],['24 AWG',0.2,1.6,40,2],
+    ['22 AWG',0.3,1.7,60,3],['20 AWG',0.5,1.8,100,5],['18 AWG',0.75,2.3,150,6],['17 AWG',1.05,2.7,210,8],['16 AWG',1.26,3.0,252,10],
+    ['15 AWG',1.5,3.2,300,15],['14 AWG',2,3.5,400,20],['13 AWG',2.5,4.0,500,25],['12 AWG',3.4,4.5,680,30],['11 AWG',3.8,5.0,750,40],
+    ['10 AWG',5.25,5.5,1050,50],['9 AWG',6,6.0,1200,60],['8 AWG',8.25,6.5,1650,80],['7 AWG',12,7.2,2400,100],['6 AWG',16,8.5,3200,140],
+    ['5 AWG',20,9.5,4000,160],['4 AWG',25,11,5000,180],['2 AWG',35,12.5,6700,200],['1 AWG',50,14,10000,300],['2/0 AWG',75,15.5,15000,400],['3/0 AWG',95,18,19000,500]];
+  const STRAND = Math.PI / 4 * 0.08 * 0.08;   // tek telin kesiti, mm²
+
+  const TYPES = [
+    {id: 'sil', ad: 'Silikon kablo', kisa: 'Silikon', std: 'ince telli · yalıtım 180 °C', tins: 180, tstd: 90, rhoT: 5.0, seri: 'awg',
+     sizes: SIL.map(([label, A, od, tel, Isat]) => {
+       const Atel = tel * STRAND;                 // hesap etikete değil, gerçek bakır kesitine dayanır
+       return Object.assign(mk({label, Anom: A, R20: 1000 * C.RHO20 / Atel * C.KAWG, OD: od}), {tel, Atel, Isat});
+     })},
+    {id: 'nyaf', ad: 'Çok telli bakır (NYAF)', kisa: 'NYAF', std: 'H05V-K / H07V-K · PVC 70 °C', tins: 70, tstd: 70, rhoT: 5.0, seri: 'mm2',
+     sizes: IEC5.map(([A, R, t]) => mk({label: fmtA(A) + ' mm²', Anom: A, R20: R, t}))}
+  ];
+
+  // IEC 60287-2-1 serbest hava katsayıları (Z, E, g) — yalnız bitişik/tek oranı için
+  const ZEG = {tek: [0.21, 3.94, 0.60], ciftY: [0.29, 2.35, 0.50], ciftD: [1.42, 0.86, 0.25]};
+  const hI = (z, D) => z[0] / Math.pow(D, z[2]) + z[1];
+  function cfgRatio(cfg, D){
+    if (cfg === 'tek') return 1;
+    const De = Math.max(D, 0.010);
+    return Math.min(hI(ZEG.ciftY, De), hI(ZEG.ciftD, De)) / hI(ZEG.tek, De);
+  }
+
+  // Morgan (1975) yatay silindir bağıntısı — Incropera Tablo 9.1
+  function morgan(Ra){
+    const t = [[1e-2,0.675,0.058],[1e2,1.02,0.148],[1e4,0.850,0.188],[1e7,0.480,0.250],[Infinity,0.125,0.333]];
+    for (const [mx, c, n] of t) if (Ra <= mx) return c * Math.pow(Math.max(Ra, 1e-10), n);
+  }
+  // Yüzeyden ortama ısı atımı, W/m (doğal taşınım + ışınım)
+  function heat(ts, env, D){
+    const dT = ts - env.ta;
+    if (!(dT > 0)) return {q: 0, qc: 0, qr: 0, hc: 0, hr: 0, Nu: 0, Ra: 0};
+    const Ts = ts + 273.15, Ta = env.ta + 273.15, Tf = (Ts + Ta) / 2;
+    const mu = 1.458e-6 * Math.pow(Tf, 1.5) / (Tf + 110.4);
+    const k = 2.646e-3 * Math.pow(Tf, 1.5) / (Tf + 245.4 * Math.pow(10, -12 / Tf));
+    const rho = C.P / (C.RAIR * Tf), nu = mu / rho, al = k / (rho * C.CPAIR), Pr = nu / al;
+    const Ra = C.G / Tf * dT * D * D * D / (nu * al);
+    const nuCC = Math.pow(0.60 + 0.387 * Math.pow(Ra, 1/6) / Math.pow(1 + Math.pow(0.559 / Pr, 9/16), 8/27), 2);
+    const nuM = morgan(Ra);
+    const Nu = C.NU === 'cc' ? nuCC : C.NU === 'morgan' ? nuM : (nuCC + nuM) / 2;
+    const hc = Nu * k / D;
+    const qc = hc * Math.PI * D * dT;
+    const qr = C.EPS * C.SIG * Math.PI * D * (Ts ** 4 - Ta ** 4);
+    return {q: (qc + qr) * env.r, qc, qr, hc, hr: qr / (Math.PI * D * dT), Nu, Ra};
+  }
+
+  // Kararlı durum: I²R(θc) = (θc−θs)/T1 = q(θs)
+  function steady(sz, T, I, env){
+    const D = sz.OD / 1000, R = sz.R20 / 1000;
+    const T1 = T.rhoT / (2 * Math.PI) * Math.log(sz.OD / sz.dc);
+    const a = I * I * R * C.A20, b = I * I * R * (1 - 20 * C.A20);
+    if (!(I > 0)) return {tc: env.ta, ts: env.ta, W: 0, T1, h: heat(env.ta, env, D)};
+    const RUN = {kacak: true, tc: Infinity, ts: Infinity, W: Infinity, T1, h: null};
+    if (a * T1 >= 1) return RUN;
+    const tcOf = ts => (ts + T1 * b) / (1 - T1 * a);
+    const f = ts => heat(ts, env, D).q - (a * tcOf(ts) + b);
+    let lo = env.ta, hi = env.ta + 16;
+    while (f(hi) < 0){ if (hi - env.ta > 4000) return RUN; hi = env.ta + (hi - env.ta) * 2; }
+    for (let i = 0; i < 60; i++){ const m = (lo + hi) / 2; if (f(m) < 0) lo = m; else hi = m; }
+    const ts = (lo + hi) / 2, tc = tcOf(ts);
+    return {tc, ts, W: a * tc + b, T1, h: heat(ts, env, D)};
+  }
+
+  const limitOf = (T, inp) => Math.min(inp.ta + inp.dT, T.tins);
+
+  function evalSize(sz, T, inp){
+    const env = {ta: inp.ta, r: cfgRatio(inp.cfg, sz.OD / 1000)};
+    const ss = steady(sz, T, inp.I, env);
+    const tlim = limitOf(T, inp);
+    const okH = !ss.kacak && ss.tc <= tlim + 1e-9;
+    const k = inp.rt ? 2 : 1;
+    const Rop = ss.kacak ? Infinity : sz.R20 / 1000 * (1 + C.A20 * (ss.tc - 20));   // Ω/m
+    const Ltot = inp.L / 100 * k;
+    const dV = inp.I * Rop * Ltot, pct = dV / inp.V * 100;
+    const okV = pct <= inp.vd + 1e-9;
+    const Lmax = inp.vd / 100 * inp.V / (inp.I * Rop * k) * 100;                     // cm, bu akımda
+    return {sz, T, env, ss, tlim, okH, okV, ok: okH && okV, Rop, Ltot, dV, pct, Lmax, loss: inp.I * inp.I * Rop * Ltot};
+  }
+
+  function pick(T, inp){
+    const ev = T.sizes.map(s => evalSize(s, T, inp));
+    const ih = ev.findIndex(e => e.okH);
+    const ia = ev.findIndex(e => e.ok);
+    return {ev, ih, ia};
+  }
+
+  function ampacity(sz, T, ta, tc, cfg){
+    const env = {ta, r: cfgRatio(cfg, sz.OD / 1000)};
+    let lo = 0, hi = 3000;
+    for (let i = 0; i < 50; i++){ const m = (lo + hi) / 2; const s = steady(sz, T, m, env); if (!s.kacak && s.tc <= tc) lo = m; else hi = m; }
+    return lo;
+  }
+
+  function awgFor(Aeff){ for (let n = 40; n >= -3; n--) if (awgA(n) / C.KAWG >= Aeff * 0.999) return n; return null; }
+  function mmFor(Aeff){ for (const [A, R] of IEC5) if (1000 * C.RHO20 / R >= Aeff * 0.999) return A; return null; }
+
+  const awgOf = A => 36 - 39 * Math.log(Math.sqrt(4 * A / Math.PI) / 0.127) / Math.log(92);   // kesitin gerçek AWG karşılığı
+  return {C, TYPES, IEC5, mk, awgA, awgAd, awgOf, awgFor, mmFor, fmtA, heat, steady, evalSize, pick, ampacity, cfgRatio, limitOf};
+})();
+window.KM = KM;
+
+/* ================= ARAYÜZ ================= */
+(() => {
+  const $ = s => document.querySelector(s);
+  const form = $('#f'), out = $('#out');
+  const KEY = 'dc-kablo-secici-v3';
+  const IDS = ['L', 'I', 'V', 'ta', 'vd', 'dT'];
+  const nf = (x, d = 1) => (x == null || !isFinite(x)) ? '—' : x.toLocaleString('tr-TR', {minimumFractionDigits: d, maximumFractionDigits: d});
+  const nfa = x => (x == null || !isFinite(x)) ? '—' : x.toLocaleString('tr-TR', {maximumFractionDigits: x < 1 ? 3 : (x < 10 ? 2 : 1)});
+  const cm = x => !isFinite(x) ? '—' : x >= 1000 ? nf(x / 100, 1) + ' m' : nf(x, 0) + ' cm';
+
+  function load(){
+    let s = null;
+    try { s = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+    if (!s) return;
+    IDS.forEach(id => { if (s[id] != null) $('#' + id).value = s[id]; });
+    if (s.rt != null) $('#rt').checked = !!s.rt;
+    const r = s.cfg && form.querySelector(`input[name=cfg][value="${s.cfg}"]`); if (r) r.checked = true;
+    $('#exampleNote').hidden = true;
+  }
+  function save(){
+    const s = {rt: $('#rt').checked, cfg: form.cfg.value};
+    IDS.forEach(id => s[id] = $('#' + id).value);
+    try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  const num = id => { const v = $('#' + id).value.trim().replace(',', '.'); const x = parseFloat(v); return isFinite(x) ? x : NaN; };
+  const read = () => ({L: num('L'), I: num('I'), V: num('V'),
+    ta: isFinite(num('ta')) ? num('ta') : 30, vd: num('vd') > 0 ? num('vd') : 3,
+    dT: num('dT') > 0 ? num('dT') : 25, cfg: form.cfg.value, rt: $('#rt').checked});
+
+  function syncChips(){
+    document.querySelectorAll('.chips').forEach(g => {
+      const v = parseFloat($('#' + g.dataset.for).value.replace(',', '.'));
+      g.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(parseFloat(c.dataset.v) === v)));
+    });
+  }
+  function summary(inp){
+    const tmax = inp.ta + inp.dT;
+    $('#asum').textContent = `${nf(inp.ta, 0)} °C ortam · kablo en çok +${nf(inp.dT, 0)} °C (${nf(tmax, 0)} °C) · ${inp.cfg === 'cift' ? '+ ve − yan yana' : 'kablolar ayrı'} · en çok %${nf(inp.vd, 0)} düşüm${inp.rt ? '' : ' · dönüş kablosu yok'}`;
+    $('#dThint').textContent = `${nf(inp.ta, 0)} °C ortamda kablo en çok ${nf(tmax, 0)} °C olur. Yalıtım sınırı (NYAF 70 °C, silikon 180 °C) her zaman üst sınırdır${tmax > 70 ? '; NYAF için 70 °C kullanılır' : ''}.`;
+    $('#Lhint').textContent = inp.L > 0
+      ? (inp.rt ? `+ ve − kablo toplamı ${nf(inp.L * 2, 0)} cm iletken olarak hesaplanır.` : `Yalnız ${nf(inp.L, 0)} cm tek iletken hesaplanır (dönüş başka yoldan).`)
+      : '';
+  }
+
+  const names = (T, sz) => {
+    if (T.seri === 'awg'){
+      const m = KM.mmFor(sz.Aeff), notes = [];
+      const lab = sz.label.split(' ')[0], nl = lab.includes('/0') ? 1 - parseInt(lab) : parseInt(lab), ne = KM.awgOf(sz.Atel);
+      if (Math.abs(sz.Anom - sz.Atel) / sz.Atel > 0.03) notes.push(`teller ${nfa(sz.Atel)} mm² ediyor`);
+      if (Math.abs(ne - nl) > 0.6) notes.push(`gerçek kesite göre ≈ ${KM.awgAd(Math.round(ne))}`);
+      if (m) notes.push(`aynı dirençteki NYAF ${KM.fmtA(m)} mm²`);
+      const s2 = notes.join(' · ');
+      return {big: sz.label, sub: `${nfa(sz.Anom)} mm² · ${sz.tel} tel × 0,08 mm`, sub2: s2.charAt(0).toLocaleUpperCase('tr-TR') + s2.slice(1)};
+    }
+    const n = KM.awgFor(sz.Aeff);
+    let a = n != null ? KM.awgAd(n) : '—';
+    if (n != null && n >= 1 && n % 2) a += ` (piyasada ${KM.awgAd(n - 1)})`;
+    return {big: sz.label, sub: '≈ ' + a, sub2: `Gerçek bakır kesiti ${nfa(sz.Aeff)} mm² (IEC 60228 direncinden)`};
+  };
+
+  function cableSVG(T, sz){
+    const W = 600, H = 64, cy = 32, jr = 22, cr = Math.max(4, jr * sz.dc / sz.OD);
+    let st = '';
+    for (let k = -3; k <= 3; k++){ const y = cy + k * cr / 3.4; if (Math.abs(y - cy) < cr - 1) st += `<line x1="22" x2="118" y1="${y.toFixed(1)}" y2="${y.toFixed(1)}" stroke="var(--cu-lo)" stroke-width=".8" opacity=".55"/>`; }
+    const txt = (T.kisa + ' · ' + sz.label).toLocaleUpperCase('tr-TR');
+    return `<svg class="cable" viewBox="0 0 ${W} ${H}" role="img" aria-label="${T.kisa} ${sz.label} kablo, ölçekli">
+      <defs><linearGradient id="cu${T.id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--cu-hi)"/><stop offset=".55" stop-color="var(--copper)"/><stop offset="1" stop-color="var(--cu-lo)"/></linearGradient></defs>
+      <rect x="18" y="${(cy - cr).toFixed(1)}" width="110" height="${(2 * cr).toFixed(1)}" rx="${Math.min(cr, 6).toFixed(1)}" fill="url(#cu${T.id})"/>${st}
+      <rect x="112" y="${cy - jr}" width="${W - 116}" height="${2 * jr}" rx="${jr}" fill="var(--jacket)"/>
+      <text x="${(112 + W) / 2 + 6}" y="${cy + 6}" text-anchor="middle" fill="var(--jacket-ink)" font-family="JetBrains Mono, ui-monospace, monospace" font-size="20" font-weight="600" letter-spacing="1">${txt}</text></svg>`;
+  }
+
+  function card(T, P, inp, Palt){
+    if (P.ia < 0){
+      const e = P.ev[P.ev.length - 1];
+      return `<article class="card res"><div class="eyebrow"><span>${T.ad}</span><small>${T.std}</small></div>
+        <div class="big fail">Bu tipte yeterli kesit yok</div>
+        <p class="why">En kalın ${T.kisa} (${e.sz.label}) bile ${!e.okH ? 'çok ısınıyor' : 'gerilimi fazla düşürüyor'}. Kabloyu paralel çek ya da sistem gerilimini yükselt.</p></article>`;
+    }
+    const e = P.ev[P.ia], nm = names(T, e.sz);
+    const amp = KM.ampacity(e.sz, T, inp.ta, e.tlim, inp.cfg);
+    const heatPct = Math.max(2, Math.min(100, (e.ss.tc - inp.ta) / (e.tlim - inp.ta) * 100));
+    const vdPct = Math.max(2, Math.min(100, e.pct / inp.vd * 100));
+    let why;
+    if (P.ia === 0) why = `En ince ${T.kisa} kesiti bile yetiyor.`;
+    else {
+      const p = P.ev[P.ia - 1];
+      why = P.ia === P.ih
+        ? `Belirleyen: <b>ısınma</b>. Bir ince kesit (${p.sz.label}) bu akımda ${isFinite(p.ss.tc) ? nf(p.ss.tc, 0) + " °C'ye" : 'çok yüksek sıcaklığa'} çıkar; sınır ${nf(e.tlim, 0)} °C.`
+        : `Belirleyen: <b>gerilim düşümü</b>. Bir ince kesit (${p.sz.label}) ısınma açısından yeterli ama %${nf(p.pct, 1)} düşüm yapar; sınır %${nf(inp.vd, 0)}.`;
+    }
+    return `<article class="card res">
+      <div class="eyebrow"><span>${T.ad}</span><small>${T.std}</small></div>
+      <div class="big">${nm.big}</div>
+      <p class="sub">${nm.sub}</p>
+      <p class="sub2">${nm.sub2}</p>
+      ${cableSVG(T, e.sz)}
+      <div class="lines">
+        <div class="ln"><span>Kablo sıcaklığı</span><b>${nf(e.ss.tc, 0)} °C</b></div>
+        <div class="meter" aria-hidden="true"><i class="${heatPct > 85 ? 'hot' : ''}" style="width:${heatPct}%"></i></div>
+        <div class="ln-d">ortam ${nf(inp.ta, 0)} °C · sınır ${nf(e.tlim, 0)} °C</div>
+        <div class="ln"><span>Gerilim düşümü</span><b>${nf(e.dV, 2)} V · %${nf(e.pct, 1)}</b></div>
+        <div class="meter" aria-hidden="true"><i class="${vdPct > 85 ? 'hot' : ''}" style="width:${vdPct}%"></i></div>
+        <div class="ln-d">sınır %${nf(inp.vd, 0)} = ${nf(inp.V * inp.vd / 100, 2)} V · ${inp.rt ? '+ ve − toplam ' : ''}${nf(e.Ltot * 100, 0)} cm iletken</div>
+        <div class="ln"><span>Bu kesitin taşıyabileceği akım</span><b>${nf(amp, 0)} A</b></div>
+        <div class="ln"><span>Bu akımda en uzun tek kablo</span><b>${cm(e.Lmax)}</b></div>
+        ${e.sz.Isat ? `<div class="ln"><span>Üretici tablosundaki akım</span><b>${nf(e.sz.Isat, e.sz.Isat < 10 ? 1 : 0)} A</b></div>
+        <div class="ln-d">o akımda bu kablo ≈ ${nf(KM.steady(e.sz, T, e.sz.Isat, e.env).tc, 0)} °C olur</div>` : ''}
+      </div>
+      <p class="why">${why}</p>
+      ${altLine(T, P, Palt, inp)}
+    </article>`;
+  }
+
+  function altLine(T, P, Palt, inp){
+    if (!Palt) return '';
+    const how = inp.cfg === 'tek' ? 'birbirine değerek (bitişik)' : 'ayrı ayrı';
+    if (Palt.ia < 0) return `<p class="alt">+ ve − ${how} döşenirse bu tipte yeterli kesit yok.</p>`;
+    if (Palt.ia === P.ia) return `<p class="alt">+ ve − ${how} döşenirse de aynı kesit yeter.</p>`;
+    return `<p class="alt">+ ve − ${how} döşenirse: <b>${T.sizes[Palt.ia].label}</b></p>`;
+  }
+
+  function currentBlock(inp){
+    const base = [5, 10, 15, 20, 25, 30, 40, 50, 60, 80, 100, 150, 200];
+    const me = Math.round(inp.I * 10) / 10;
+    const Is = [...new Set([...base, me])].filter(x => x > 0).sort((a, b) => a - b);
+    const rows = Is.map(I => {
+      const q = Object.assign({}, inp, {I});
+      const cells = KM.TYPES.map(T => { const P = KM.pick(T, q); return P.ih >= 0 ? T.sizes[P.ih].label : '<small>yok</small>'; });
+      return `<tr class="${I === me ? 'me' : ''}"><td>${nf(I, I % 1 ? 1 : 0)} A</td>${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+    }).join('');
+    return `<div class="card"><h2>Akıma göre en ince kablo · ${inp.cfg === 'tek' ? 'ayrı döşeme' : 'bitişik döşeme'} · +${nf(inp.dT, 0)} °C</h2>
+      <p class="lead">Yalnız ısınmaya göre en ince kesit; kısa kablolar için geçerli. Kablo uzadıkça gerilim düşümü daha kalın kablo isteyebilir; yukarıdaki kartlar ve uzunluk tablosu bunu da hesaba katar.</p>
+      <div class="tbl"><table><thead><tr><th>Akım</th>${KM.TYPES.map(T => `<th>${T.kisa}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function lengthBlock(Ps, inp){
+    const base = [10, 25, 50, 100, 150, 200, 300, 500];
+    const Ls = [...new Set([...base, Math.round(inp.L * 10) / 10])].filter(x => x > 0).sort((a, b) => a - b);
+    const cell = (T, P, L) => {
+      if (P.ih < 0) return '<small>yok</small>';
+      const k = inp.rt ? 2 : 1;
+      for (let i = P.ih; i < P.ev.length; i++){
+        const e = P.ev[i];
+        if (inp.I * e.Rop * L / 100 * k / inp.V * 100 <= inp.vd + 1e-9) return `<span class="${i > P.ih ? 'vd' : ''}">${e.sz.label}</span>`;
+      }
+      return '<small>yok</small>';
+    };
+    const rows = Ls.map(L => `<tr class="${L === Math.round(inp.L * 10) / 10 ? 'me' : ''}"><td>${cm(L)}${inp.rt ? ` <small>(toplam ${cm(2 * L)})</small>` : ''}</td>${Ps.map(([T, P]) => `<td>${cell(T, P, L)}</td>`).join('')}</tr>`).join('');
+    const parts = Ps.filter(([T, P]) => P.ih >= 0).map(([T, P]) => {
+      const e = P.ev[P.ih];
+      return `${T.kisa}: ısınma için en az <b>${e.sz.label}</b>, bu kesit ${nf(inp.I, 0)} A'de <b>${cm(e.Lmax)}</b>'ye kadar yetiyor`;
+    });
+    return `<div class="card"><h2>Uzunluğa göre kesit · ${nf(inp.I, 0)} A, ${nf(inp.V, 0)} V</h2>
+      <p class="lead">Kablonun ısınması uzunluğa bağlı değildir; uzunluk gerilim düşümünü belirler. ${parts.join('. ')}. Daha uzun kablolarda gerilim düşümü yüzünden daha kalın kablo gerekir (tabloda renkli).</p>
+      <div class="tbl"><table><thead><tr><th>Tek kablo</th>${Ps.map(([T]) => `<th>${T.kisa}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div></div>`;
+  }
+
+  function render(){
+    syncChips();
+    const inp = read();
+    summary(inp);
+    if (!(inp.L > 0) || !(inp.I > 0) || !(inp.V > 0)){
+      out.innerHTML = '<div class="card"><p class="empty">Kablo uzunluğunu, akımı ve sistem gerilimini yaz; uygun kablo burada çıkar.</p></div>';
+      return;
+    }
+    const Ps = KM.TYPES.map(T => [T, KM.pick(T, inp)]);
+    const notes = [
+      '<b>Bağlantılar dahil değil:</b> pabuç, sigorta, şalter ve konnektörler de gerilim düşürür ve ısınır; her sıkı bağlantı tipik olarak 0,05–0,2 mΩ ekler.',
+      '<b>Silikonda kalite:</b> ucuz silikon kablolarda bakır kaplı alüminyum (CCA) ya da eksik tel yaygındır; direnci yaklaşık 1,5 kat olur ve bu sonuç geçersizleşir. İletkenin içi bakır renkli olmalı.',
+      inp.ta < 35 ? '<b>Kutu ya da paket içi:</b> kablo kapalı bir kutudaysa Varsayımlar\'dan ortam sıcaklığını 40 °C yap.' : ''
+    ].filter(Boolean);
+    const alt = Object.assign({}, inp, {cfg: inp.cfg === 'tek' ? 'cift' : 'tek'});
+    out.innerHTML = `<div class="cards">${Ps.map(([T, P]) => card(T, P, inp, KM.pick(T, alt))).join('')}</div>
+      ${lengthBlock(Ps, inp)}
+      ${currentBlock(inp)}
+      <ul class="notes">${notes.map(n => `<li>${n}</li>`).join('')}</ul>`;
+  }
+
+  // Doğrulama tabloları (sayfa açılışında bir kez)
+  function validation(){
+    const N = KM.TYPES.find(t => t.id === 'nyaf');
+    const iecC = {1.5:19.5, 2.5:27, 4:36, 6:46, 10:63, 16:85, 25:110, 35:137, 50:167};
+    const iecF = {1.5:23, 2.5:31, 4:42, 6:54, 10:75, 16:100, 25:127, 35:158, 50:192};
+    let r = '';
+    for (const s of N.sizes){
+      if (!(s.Anom in iecF)) continue;
+      const m = KM.ampacity(s, N, 30, 70, 'cift'), m1 = KM.ampacity(s, N, 30, 70, 'tek');
+      r += `<tr><td>${s.label}</td><td>${nf(m, 0)}</td><td>${nf(m1, 0)}</td><td>${nf(iecF[s.Anom], 0)}</td><td>${nf(iecC[s.Anom], 1)}</td></tr>`;
+    }
+    $('#valNyaf').innerHTML = `<table><thead><tr><th>Kesit</th><th>Model bitişik</th><th>Model ayrı</th><th>IEC yöntem F</th><th>IEC yöntem C</th></tr></thead><tbody>${r}</tbody></table>`;
+    const H = {rhoT: 5.0};
+    const ref = [[16,1.21,9.1,135],[25,0.78,10.3,180],[50,0.386,13.4,285],[95,0.206,17.4,430],[150,0.129,21.4,580],[240,0.0801,26.4,780]];
+    let h = '';
+    for (const [A, R, od, I] of ref){
+      const s = KM.mk({label: A + ' mm²', Anom: A, R20: R, OD: od});
+      const m = KM.ampacity(s, H, 25, 85, 'tek');
+      h += `<tr><td>${A} mm²</td><td>${nf(m, 0)}</td><td>${I}</td><td>${nf((m / I - 1) * 100, 0)}%</td></tr>`;
+    }
+    $('#valH01').innerHTML = `<table><thead><tr><th>Kesit</th><th>Model (A)</th><th>Üretici (A)</th><th>Fark</th></tr></thead><tbody>${h}</tbody></table>`;
+    const S = KM.TYPES.find(t => t.id === 'sil');
+    let s2 = '';
+    for (const s of S.sizes){
+      const tt = KM.steady(s, S, s.Isat, {ta: 30, r: 1}).tc;
+      const a50 = KM.ampacity(s, S, 30, 55, 'tek');
+      s2 += `<tr><td>${s.label}</td><td>${nfa(s.Atel)}</td><td>${nf(s.Isat, s.Isat < 10 ? 1 : 0)}</td><td>${nf(tt, 0)}</td><td>${nf(a50, a50 < 10 ? 1 : 0)}</td></tr>`;
+    }
+    $('#valSil').innerHTML = `<table><thead><tr><th>Kablo</th><th>Tel kesiti mm²</th><th>Üretici akımı A</th><th>O akımda °C</th><th>55 °C için A</th></tr></thead><tbody>${s2}</tbody></table>`;
+  }
+
+  let t = 0;
+  function changed(){ $('#exampleNote').hidden = true; save(); clearTimeout(t); t = setTimeout(render, 80); }
+  form.addEventListener('input', changed);
+  form.addEventListener('change', changed);
+  form.addEventListener('submit', ev => ev.preventDefault());
+  document.querySelectorAll('.chips').forEach(g => g.addEventListener('click', ev => {
+    const c = ev.target.closest('.chip'); if (!c) return;
+    $('#' + g.dataset.for).value = c.dataset.v; changed();
+  }));
+  load();
+  render();
+  validation();
+})();
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol === 'https:' && window.self === window.top) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
